@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Football RNG: Construa Sua Equipe</title>
+    <style>
+        /* Reset e base responsiva para TV Box, PC, Android e iOS (incluindo iPhone SE e safe-area) */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            font-size: clamp(13px, 1.3vw, 16px);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
+            padding-right: env(safe-area-inset-right, 0px);
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+        }
+
+        body.plat-android {
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+        }
+
+        body.plat-ios {
+            touch-action: manipulation;
+        }
+
+        body.plat-tvbox .btn-3d,
+        body.plat-tvbox input,
+        body.plat-tvbox select {
+            min-height: 44px;
+        }
+
+        body.low-fx * {
+            animation-duration: 0.04s !important;
+            transition-duration: 0.04s !important;
+        }
+
+        .font-roblox {
+            font-weight: 900;
+            letter-spacing: 0.03em;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Utilitários visuais leves sem dependência externa */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .min-w-0 { min-width: 0; }
+        .w-full { width: 100%; }
+        .relative { position: relative; }
+        .fixed { position: fixed; }
+        .sticky { position: sticky; }
+        .top-0 { top: 0; }
+        .top-20 { top: 5rem; }
+        .right-3 { right: 0.75rem; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
+        .shrink-0 { flex-shrink: 0; }
+        .flex-1 { flex: 1 1 0%; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-around { justify-content: space-around; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-2\.5 { padding: 0.625rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .pb-2 { padding-bottom: 0.5rem; }
+        .pb-2\.5 { padding-bottom: 0.625rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pr-1 { padding-right: 0.25rem; }
+        .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mx-1 { margin-left: 0.25rem; margin-right: 0.25rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .min-h-screen { min-height: 100dvh; }
+        .max-w-7xl { max-width: 80rem; }
+        .max-w-2xl { max-width: 42rem; }
+        .max-w-sm { max-width: 24rem; }
+        .max-w-full { max-width: 100%; }
+        .max-h-\[90dvh\] { max-height: 90dvh; }
+        .max-h-\[420px\] { max-height: 420px; }
+        .max-h-\[260px\] { max-height: 260px; }
+        .overflow-y-auto { overflow-y: auto; }
+        .overflow-hidden { overflow: hidden; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .leading-tight { line-height: 1.25; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .tracking-wide { letter-spacing: 0.025em; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .font-black { font-weight: 900; }
+        .text-\[9px\] { font-size: clamp(9px, 1vw, 10px); }
+        .text-\[10px\] { font-size: clamp(10px, 1.1vw, 11px); }
+        .text-\[11px\] { font-size: clamp(11px, 1.15vw, 12px); }
+        .text-xs { font-size: clamp(12px, 1.25vw, 13px); }
+        .text-sm { font-size: clamp(13px, 1.35vw, 15px); }
+        .text-base { font-size: clamp(15px, 1.5vw, 17px); }
+        .text-lg { font-size: clamp(17px, 1.7vw, 19px); }
+        .text-xl { font-size: clamp(19px, 1.9vw, 22px); }
+        .text-2xl { font-size: clamp(22px, 2.2vw, 26px); }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border-width: 1px; border-style: solid; border-color: rgba(148, 163, 184, 0.22); }
+        .border-t { border-top-width: 1px; border-top-style: solid; border-color: rgba(148, 163, 184, 0.2); }
+        .border-b { border-bottom-width: 1px; border-bottom-style: solid; border-color: rgba(148, 163, 184, 0.2); }
+
+        .bg-slate-800 { background-color: #1e293b; }
+        .bg-slate-900 { background-color: #0f172a; }
+        .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.94); }
+        .bg-slate-950\/60 { background-color: rgba(2, 6, 23, 0.65); }
+        .bg-slate-950\/70 { background-color: rgba(2, 6, 23, 0.78); }
+        .bg-slate-950\/75 { background-color: rgba(2, 6, 23, 0.82); }
+        .bg-slate-950\/80 { background-color: rgba(2, 6, 23, 0.88); }
+        .bg-slate-950\/90 { background-color: rgba(2, 6, 23, 0.96); }
+        .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.16); }
+        .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.16); }
+        .bg-sky-500\/20 { background-color: rgba(14, 165, 233, 0.2); }
+
+        .text-white { color: #ffffff; }
+        .text-slate-200 { color: #e2e8f0; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-slate-500 { color: #64748b; }
+        .text-emerald-100 { color: #d1fae5; }
+        .text-amber-200 { color: #fde68a; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-amber-400 { color: #fbbf24; }
+        .text-emerald-300 { color: #6ee7b7; }
+        .text-emerald-400 { color: #34d399; }
+        .text-cyan-300 { color: #67e8f9; }
+        .text-sky-300 { color: #7dd3fc; }
+        .text-sky-400 { color: #38bdf8; }
+        .text-purple-300 { color: #d8b4fe; }
+        .text-rose-300 { color: #fda4af; }
+        .text-rose-400 { color: #fb7185; }
+
+        .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.42); }
+        .border-sky-400\/30 { border-color: rgba(56, 189, 248, 0.34); }
+
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .col-span-2 { grid-column: span 2 / span 2; }
+        .col-span-full { grid-column: 1 / -1; }
+
+        @media (min-width: 640px) {
+            .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+            .sm\:py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+            .sm\:p-4 { padding: 1rem; }
+            .sm\:gap-2 { gap: 0.5rem; }
+            .sm\:gap-2\.5 { gap: 0.625rem; }
+            .sm\:gap-3 { gap: 0.75rem; }
+            .sm\:gap-4 { gap: 1rem; }
+            .sm\:w-10 { width: 2.5rem; }
+            .sm\:h-10 { height: 2.5rem; }
+            .sm\:text-xl { font-size: 1.25rem; }
+            .sm\:text-base { font-size: 1rem; }
+            .sm\:text-sm { font-size: 0.875rem; }
+            .sm\:text-left { text-align: left; }
+            .sm\:text-right { text-align: right; }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-4 { grid-column: span 4 / span 4; }
+            .lg\:col-span-5 { grid-column: span 5 / span 5; }
+            .lg\:col-span-7 { grid-column: span 7 / span 7; }
+            .lg\:col-span-8 { grid-column: span 8 / span 8; }
+        }
+
+        .card-surface {
+            background-color: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-3d {
+            transition: transform 0.07s linear, background-color 0.08s linear;
+            cursor: pointer;
+            user-select: none;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            font-weight: 800;
+            border-radius: 0.75rem;
+            border: none;
+        }
+
+        .btn-3d:active {
+            transform: translateY(1px);
+        }
+
+        .btn-green-3d {
+            background-color: #059669;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #064e3b;
+        }
+
+        .btn-blue-3d {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #1e3a8a;
+        }
+
+        .btn-amber-3d {
+            background-color: #d97706;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #78350f;
+        }
+
+        .btn-purple-3d {
+            background-color: #7c3aed;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #4c1d95;
+        }
+
+        .btn-rose-3d {
+            background-color: #e11d48;
+            color: #ffffff;
+            box-shadow: 0 2px 0 #881337;
+        }
+
+        .btn-dark-3d {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            box-shadow: 0 2px 0 #090d16;
+        }
+
+        /* Estado azul claro e forte para plataforma selecionada e abas ativas */
+        .plat-choice-btn.selected,
+        .plat-choice-btn[aria-pressed="true"] {
+            background-color: #2563eb !important;
+            color: #ffffff !important;
+            border: 2px solid #60a5fa !important;
+            box-shadow: 0 0 16px rgba(37, 99, 235, 0.65), 0 2px 0 #1e3a8a !important;
+        }
+
+        .tab-active {
+            background-color: #0284c7;
+            color: #ffffff;
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            box-shadow: 0 2px 0 #0c4a6e;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .tv-focused {
+            outline: 3px solid #fbbf24 !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35) !important;
+            position: relative;
+            z-index: 20;
+        }
+
+        .player-card {
+            transition: transform 0.08s linear, border-color 0.08s linear;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .rarity-super-ruim {
+            background-color: #27272a;
+            border: 2px solid #71717a;
+        }
+
+        .rarity-comum {
+            background-color: #172554;
+            border: 2px solid #3b82f6;
+        }
+
+        .rarity-joga-muito {
+            background-color: #064e3b;
+            border: 2px solid #10b981;
+        }
+
+        .rarity-craque {
+            background-color: #4c1d95;
+            border: 2px solid #a855f7;
+        }
+
+        .rarity-lenda {
+            background-color: #451a03;
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+        }
+
+        .pitch-grass {
+            background-color: #14532d;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0.04) 0px,
+                rgba(255, 255, 255, 0.04) 36px,
+                rgba(0, 0, 0, 0.06) 36px,
+                rgba(0, 0, 0, 0.06) 72px
+            );
+            border: 2px solid rgba(134, 239, 172, 0.45);
+        }
+
+        @keyframes cardPopShort {
+            0% { opacity: 0; transform: scale(0.96); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .card-reveal {
+            animation: cardPopShort 0.14s ease-out both;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA INICIAL DE ESCOLHA DE PLATAFORMA (TV BOX, PC, ANDROID OU iOS) -->
+    <div id="platform-selector-screen" class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3 overflow-y-auto">
+        <div class="card-surface rounded-2xl max-w-2xl w-full p-4 sm:p-6 flex flex-col gap-4 border-sky-400/30">
+            <div class="flex items-center justify-between gap-2 flex-wrap border-b pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-xl border border-white/25">⚽</div>
+                    <div>
+                        <h1 class="font-roblox text-base sm:text-xl text-amber-300">FOOTBALL RNG: CONSTRUA SUA EQUIPE</h1>
+                        <p class="text-xs text-slate-300">Escolha TV Box, PC, Android ou iOS (fica azul e entra na hora por toque, mouse, teclado ou controle).</p>
+                    </div>
+                </div>
+                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                    12.000+ CARTAS • 118 OVR
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                    id="plat-choice-tvbox"
+                    data-platform="tvbox"
+                    type="button"
+                    aria-pressed="false"
+                    onclick="if(window.__selectAndEnterPlatform){window.__selectAndEnterPlatform('tvbox', this);}"
+                    class="plat-choice-btn btn-3d btn-dark-3d p-3 text-left flex-col items-start gap-1 rounded-2xl"
+                    style="min-height: 76px;"
+                >
+                    <span class="text-sm font-black text-white">📺 TV Box / Smart TV</span>
+                    <span class="text-[11px] text-slate-200 font-bold">D-pad, foco nítido e otimização leve p/ 565 MB RAM.</span>
+                </button>
+
+                <button
+                    id="plat-choice-pc"
+                    data-platform="pc"
+                    type="button"
+                    aria-pressed="false"
+                    onclick="if(window.__selectAndEnterPlatform){window.__selectAndEnterPlatform('pc', this);}"
+                    class="plat-choice-btn btn-3d btn-dark-3d p-3 text-left flex-col items-start gap-1 rounded-2xl"
+                    style="min-height: 76px;"
+                >
+                    <span class="text-sm font-black text-white">💻 PC / Notebook</span>
+                    <span class="text-[11px] text-slate-200 font-bold">Mouse, teclado completo, setas, Espaço p/ girar e Esc p/ voltar.</span>
+                </button>
+
+                <button
+                    id="plat-choice-android"
+                    data-platform="android"
+                    type="button"
+                    aria-pressed="false"
+                    onclick="if(window.__selectAndEnterPlatform){window.__selectAndEnterPlatform('android', this);}"
+                    class="plat-choice-btn btn-3d btn-dark-3d p-3 text-left flex-col items-start gap-1 rounded-2xl"
+                    style="min-height: 76px;"
+                >
+                    <span class="text-sm font-black text-white">🤖 Android</span>
+                    <span class="text-[11px] text-slate-200 font-bold">Toque ágil, rolagem suave e respiro na barra inferior.</span>
+                </button>
+
+                <button
+                    id="plat-choice-ios"
+                    data-platform="ios"
+                    type="button"
+                    aria-pressed="false"
+                    onclick="if(window.__selectAndEnterPlatform){window.__selectAndEnterPlatform('ios', this);}"
+                    class="plat-choice-btn btn-3d btn-dark-3d p-3 text-left flex-col items-start gap-1 rounded-2xl"
+                    style="min-height: 76px;"
+                >
+                    <span class="text-sm font-black text-white">🍎 iOS (iPhone SE / iPhone)</span>
+                    <span class="text-[11px] text-slate-200 font-bold">Safe-area-inset, telas compactas e toque sem duplo clique travado.</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t">
+                <span class="text-[11px] text-slate-400">
+                    Você pode alternar de plataforma depois clicando no selo no topo sem perder o save.
+                </span>
+                <button
+                    id="btn-enter-game"
+                    type="button"
+                    onclick="if(window.__confirmPlatformEntry){window.__confirmPlatformEntry();}"
+                    class="btn-3d btn-green-3d px-4 py-2.5 text-xs sm:text-sm"
+                >
+                    ▶️ Entrar no Jogo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Barra Superior Estilo Roblox -->
+        <header class="sticky top-0 z-30 bg-slate-950/90 border-b">
+            <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
+                <!-- Logo estilo Roblox / RNG com gatilho secreto de 5 cliques na bola -->
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                    <button id="secret-ball-btn" type="button" title="Bola RNG (5 cliques abrem o Menu Secreto HD Admin)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center text-lg sm:text-xl border border-white/25 cursor-pointer select-none shrink-0">
+                        ⚽
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                            <span class="font-roblox text-xs sm:text-base tracking-wide text-amber-300 truncate">
+                                FOOTBALL RNG
+                            </span>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 whitespace-nowrap">
+                                12K+ CARTAS • 118 OVR
+                            </span>
+                            <button id="platform-badge-btn" type="button" title="Trocar plataforma (TV Box, PC, Android, iOS)" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-amber-200 border cursor-pointer whitespace-nowrap" style="min-height:28px;">
+                                📱 Plataforma
+                            </button>
+                            <button id="secret-admin-trigger-btn" type="button" title="Abrir Menu Secreto HD Admin" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-purple-300 border cursor-pointer whitespace-nowrap" style="min-height:28px;">
+                                🛡️ •••
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-300 truncate">
+                            Giros 6x • Refresh +800% • Táticas • 2x 90s IA Beta Local • 6.520 Missões
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Recursos do Jogador -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+                    <div class="bg-slate-900/90 border rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" style="min-height: 40px;">
+                        <span class="text-sm sm:text-base">🪙</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Moedas</div>
+                            <div id="hud-coins" class="text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums">1.500</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" style="min-height: 40px;">
+                        <span class="text-sm sm:text-base">💎</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Gemas</div>
+                            <div id="hud-gems" class="text-xs sm:text-sm font-extrabold text-cyan-300 tabular-nums">50</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" style="min-height: 40px;">
+                        <span class="text-sm sm:text-base">⚡</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">OVR Time</div>
+                            <div id="hud-squad-ovr" class="text-xs sm:text-sm font-extrabold text-emerald-300 tabular-nums">0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border rounded-xl px-2.5 py-1.5 flex items-center gap-1.5" style="min-height: 40px;">
+                        <span class="text-sm sm:text-base">📚</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Álbum</div>
+                            <div id="hud-album" class="text-xs sm:text-sm font-extrabold text-purple-300 tabular-nums">0 / 12000</div>
+                        </div>
+                    </div>
+
+                    <button id="admin-badge" type="button" class="hidden btn-3d btn-amber-3d px-2.5 py-1.5 text-xs">
+                        🛡️ ADMIN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegação de Abas -->
+            <nav class="max-w-7xl mx-auto px-2.5 sm:px-4 pb-2 flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button id="tab-spins" type="button" class="btn-3d tab-active px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm">
+                    🎰 Giros &amp; Refresh
+                </button>
+                <button id="tab-squad" type="button" class="btn-3d btn-dark-3d px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm">
+                    ⚽ Escalação Tática
+                </button>
+                <button id="tab-match" type="button" class="btn-3d btn-dark-3d px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm">
+                    🏟️ Partida (2x 90s)
+                </button>
+                <button id="tab-missions" type="button" class="btn-3d btn-dark-3d px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm">
+                    🎯 Missões (6.520)
+                </button>
+                <button id="tab-album" type="button" class="btn-3d btn-dark-3d px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm">
+                    📖 Álbum &amp; Elenco
+                </button>
+            </nav>
+        </header>
+
+        <!-- Área de Notificações (Toast) -->
+        <div id="toast-area" class="fixed top-20 right-3 z-50 flex flex-col gap-2 max-w-sm" style="pointer-events:none;"></div>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-3 sm:py-4">
+            <!-- ABA 1: GIROS DE 6 CARTAS, REFRESH E JOGADOR ALVO (+800%) -->
+            <section id="panel-spins" class="flex flex-col gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Painel de Controle de Giro, Refresh e Alvo -->
+                    <div class="lg:col-span-5 card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h2 class="font-roblox text-base sm:text-lg text-white">ROLETE DE 6 CARTAS</h2>
+                            <span id="luck-multiplier-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                Sorte: 1.0x
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-slate-300 leading-tight">
+                            Cada giro puxa <strong>6 cartas sem repetição</strong>. Escolha um <strong>Jogador Alvo</strong> para ganhar <strong>+800% de chance</strong> dele aparecer e use o <strong>Refresh</strong> para tentar trocar as cartas livres.
+                        </p>
+
+                        <!-- Seletor de Jogador Alvo (+800% de chance) -->
+                        <div class="bg-slate-950/70 border rounded-xl p-3 flex flex-col gap-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                                    🎯 Pesquisa, Alvo (+800% Chance) &amp; Contratação
+                                </span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <button id="btn-exit-target-mode" type="button" class="btn-3d btn-rose-3d px-2.5 py-1 text-xs" title="Sair do estado Selecionado / Alvo">
+                                        ↩️ Sair do Alvo
+                                    </button>
+                                    <button id="btn-clear-target" type="button" class="text-xs text-slate-300 hover:text-white cursor-pointer px-2 py-1 rounded-lg bg-slate-900 border" style="min-height:32px;">
+                                        Limpar Alvo
+                                    </button>
+                                </div>
+                            </div>
+
+                            <input
+                                id="target-search-input"
+                                type="text"
+                                placeholder="Pesquisar jogador real (ex: Neymar, Pelé, Messi, Zico...)"
+                                class="w-full bg-slate-900 text-white text-xs sm:text-sm rounded-xl px-3 py-2 border"
+                                style="min-height:40px;"
+                            />
+
+                            <select
+                                id="target-player-select"
+                                class="w-full bg-slate-900 text-white text-xs sm:text-sm rounded-xl px-3 py-2 border"
+                                style="min-height:40px;"
+                            ></select>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btn-set-target" type="button" class="btn-3d btn-blue-3d py-2 px-2 text-xs">
+                                    🎯 Definir Alvo (+800%)
+                                </button>
+                                <button id="btn-hire-target" type="button" class="btn-3d btn-green-3d py-2 px-2 text-xs">
+                                    🤝 Contratar Jogador
+                                </button>
+                            </div>
+
+                            <div id="active-target-box" class="text-xs bg-slate-900/90 border rounded-xl p-2.5 text-slate-300 flex items-center justify-between gap-2 flex-wrap">
+                                <span>Nenhum jogador alvo selecionado.</span>
+                                <button id="btn-quick-unselect-target" type="button" class="hidden btn-3d btn-dark-3d px-2 py-1 text-[11px]" style="min-height:32px;">
+                                    ✕ Sair
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Botões Principais: Girar 6 Cartas e Refresh -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button id="btn-spin-6" type="button" class="btn-3d btn-green-3d py-3 px-3 text-xs sm:text-sm">
+                                🎲 Girar 6 Cartas (100 🪙)
+                            </button>
+                            <button id="btn-refresh-6" type="button" class="btn-3d btn-amber-3d py-3 px-3 text-xs sm:text-sm">
+                                🔄 Refresh Cartas (50 🪙)
+                            </button>
+                        </div>
+
+                        <!-- Probabilidades Base por Raridade -->
+                        <div class="bg-slate-950/70 border rounded-xl p-3">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                                Chances Base por Raridade (OVR até 118)
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] tabular-nums">
+                                <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg border">
+                                    <span class="text-amber-300 font-bold">Lenda</span>
+                                    <span class="text-slate-200">0,45%</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg border">
+                                    <span class="text-purple-300 font-bold">Craque</span>
+                                    <span class="text-slate-200">2,20%</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg border">
+                                    <span class="text-emerald-300 font-bold">Joga Muito</span>
+                                    <span class="text-slate-200">8,50%</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg border">
+                                    <span class="text-sky-300 font-bold">Comum</span>
+                                    <span class="text-slate-200">48,85%</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900 px-2 py-1 rounded-lg border col-span-2">
+                                    <span class="text-slate-300 font-bold">Super Ruim</span>
+                                    <span class="text-slate-200">40,00%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grade das 6 Cartas Sorteadas -->
+                    <div class="lg:col-span-7 card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <h2 class="font-roblox text-base sm:text-lg text-white">CARTAS DO GIRO (6 ÚNICAS)</h2>
+                                <p class="text-xs text-slate-400">
+                                    Clique/toque/OK na carta para inspecionar e contratar, ou use o cadeado para segurar no Refresh.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-unlock-all" type="button" class="btn-3d btn-dark-3d px-2.5 py-1.5 text-xs">
+                                    🔓 Destravar Todas
+                                </button>
+                                <button id="btn-collect-all" type="button" class="btn-3d btn-purple-3d px-2.5 py-1.5 text-xs">
+                                    📥 Coletar Todas
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="spin-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 2: ESCALAÇÃO TÁTICA -->
+            <section id="panel-squad" class="hidden flex flex-col gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Campo Tático -->
+                    <div class="lg:col-span-7 card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div>
+                                <h2 id="squad-formation-heading" class="font-roblox text-base sm:text-lg text-white">ESCALAÇÃO TITULAR • 4-3-3</h2>
+                                <p id="squad-chemistry-text" class="text-xs text-slate-300">
+                                    Clique/toque/OK em uma posição do campo para escalar um jogador do seu elenco.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <label for="formation-select" class="text-xs font-extrabold text-sky-300">Formação:</label>
+                                <select id="formation-select" class="bg-slate-900 text-white text-xs font-extrabold rounded-xl px-2.5 py-2 border" style="min-height:38px;">
+                                    <option value="4-3-3">4-3-3</option>
+                                    <option value="4-4-2">4-4-2</option>
+                                    <option value="4-2-3-1">4-2-3-1</option>
+                                    <option value="3-5-2">3-5-2</option>
+                                    <option value="5-3-2">5-3-2</option>
+                                    <option value="4-1-2-1-2">4-1-2-1-2</option>
+                                </select>
+                                <button id="btn-auto-best-xi" type="button" class="btn-3d btn-green-3d px-3 py-1.5 text-xs">
+                                    ⚡ Melhor XI (OVR)
+                                </button>
+                                <button id="btn-clear-xi" type="button" class="btn-3d btn-dark-3d px-3 py-1.5 text-xs">
+                                    🧹 Limpar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pitch-formation-field" class="pitch-grass rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3" style="min-height: 460px;"></div>
+                    </div>
+
+                    <!-- Reservas e Elenco Disponível -->
+                    <div class="lg:col-span-5 card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="font-roblox text-sm sm:text-base text-white">BANCO &amp; ELENCO</h3>
+                            <span id="squad-count-badge" class="text-xs font-bold text-emerald-300 tabular-nums">0 contratados</span>
+                        </div>
+                        <input
+                            id="squad-filter-input"
+                            type="text"
+                            placeholder="Filtrar elenco por nome, clube, ano ou posição..."
+                            class="w-full bg-slate-950/80 text-white text-xs rounded-xl px-3 py-2 border"
+                            style="min-height:38px;"
+                        />
+                        <div id="squad-bench-list" class="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 3: PARTIDA AO VIVO (DOIS TEMPOS DE 90s + IA BETA LOCAL) -->
+            <section id="panel-match" class="hidden flex flex-col gap-4">
+                <div class="card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-4">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div>
+                            <h2 class="font-roblox text-base sm:text-lg text-white">PARTIDA AO VIVO • 2 TEMPOS DE 90s</h2>
+                            <p class="text-xs text-slate-300">
+                                Motor offline <strong>IA Beta Local</strong> montando adversários reais de vários clubes com nome exibido <strong>acima e na camisa</strong>.
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label for="match-difficulty-select" class="text-xs font-bold text-slate-300">Dificuldade:</label>
+                            <select id="match-difficulty-select" class="bg-slate-900 text-white text-xs font-bold rounded-xl px-3 py-2 border" style="min-height:38px;">
+                                <option value="facil">Fácil (Amador)</option>
+                                <option value="medio" selected>Médio (Profissional)</option>
+                                <option value="dificil">Difícil (Mundial)</option>
+                                <option value="lenda">Lenda (118 OVR)</option>
+                            </select>
+                            <button id="btn-new-opponent" type="button" class="btn-3d btn-dark-3d px-3 py-2 text-xs">
+                                🔀 Novo Adversário (IA Beta)
+                            </button>
+                            <button id="btn-start-match" type="button" class="btn-3d btn-green-3d px-4 py-2 text-xs sm:text-sm">
+                                ▶️ Iniciar Partida (2x 90s)
+                            </button>
+                            <button id="btn-stop-match" type="button" class="btn-3d btn-rose-3d px-3 py-2 text-xs hidden">
+                                ⏹️ Encerrar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Placar e Cronômetro de 90s por Tempo -->
+                    <div class="bg-slate-950/80 border rounded-2xl p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-3 items-center gap-3">
+                        <div class="text-center sm:text-left">
+                            <div id="match-home-label" class="text-[11px] uppercase font-bold text-emerald-400">Seu Time (4-3-3)</div>
+                            <div id="match-home-name" class="font-roblox text-sm sm:text-base text-white truncate">Meu Esquadrão RNG</div>
+                            <div id="match-home-ovr" class="text-xs text-slate-400 tabular-nums">OVR: 0</div>
+                        </div>
+
+                        <div class="text-center">
+                            <div id="match-half-badge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-1">
+                                PRÉ-JOGO • 2x 90s
+                            </div>
+                            <div id="match-scoreboard" class="font-roblox text-2xl text-white tabular-nums">
+                                0 <span class="text-slate-500 mx-1">x</span> 0
+                            </div>
+                            <div id="match-clock" class="text-xs font-extrabold text-amber-300 tabular-nums mt-0.5">
+                                00s / 90s
+                            </div>
+                        </div>
+
+                        <div class="text-center sm:text-right">
+                            <div class="text-[11px] uppercase font-bold text-rose-400">Adversário (IA Beta Local)</div>
+                            <div id="match-away-name" class="font-roblox text-sm sm:text-base text-white truncate">Aguardando IA Beta...</div>
+                            <div id="match-away-ovr" class="text-xs text-slate-400 tabular-nums">OVR: 0 • Clubes Mistos</div>
+                        </div>
+                    </div>
+
+                    <!-- Arena Visual da Partida com Jogadores (Nome Acima e na Camisa) + Narração -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-8 pitch-grass rounded-2xl p-3 flex flex-col justify-between relative" style="min-height: 310px;">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-emerald-100 bg-slate-950/60 px-2.5 py-1 rounded-lg">
+                                <span id="arena-home-tag">CASA</span>
+                                <span id="arena-ball-status" class="text-amber-300">Bola no centro</span>
+                                <span id="arena-away-tag">IA BETA</span>
+                            </div>
+
+                            <div id="match-actors-layer" class="grid grid-cols-2 gap-3 my-2 items-center"></div>
+
+                            <div id="match-last-event" class="text-center text-xs font-extrabold bg-slate-950/75 text-amber-200 px-3 py-2 rounded-xl border">
+                                Configure a dificuldade ou clique em Iniciar Partida para jogar dois tempos de 90 segundos.
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 bg-slate-950/80 border rounded-2xl p-3 flex flex-col gap-2">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                                📋 Lance a Lance (IA Beta Local)
+                            </div>
+                            <div id="match-feed" class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto text-xs text-slate-300 pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA 4: 6.520 MISSÕES -->
+            <section id="panel-missions" class="hidden flex flex-col gap-4">
+                <div class="card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                            <h2 class="font-roblox text-base sm:text-lg text-white">CENTRAL DE MISSÕES (6.520 MISSÕES)</h2>
+                            <p class="text-xs text-slate-300">
+                                Complete giros, refreshes, contratações, escalações, vitórias e gols para resgatar moedas e gemas.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="missions-claimed-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 tabular-nums">
+                                Resgatadas: 0 / 6520
+                            </span>
+                            <button id="btn-claim-visible-missions" type="button" class="btn-3d btn-green-3d px-3 py-1.5 text-xs">
+                                🎁 Resgatar Concluídas da Página
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button id="mission-filter-all" type="button" class="btn-3d tab-active px-3 py-1.5 text-xs">Todas</button>
+                            <button id="mission-filter-ready" type="button" class="btn-3d btn-dark-3d px-3 py-1.5 text-xs">Prontas p/ Resgate</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="mission-prev-page" type="button" class="btn-3d btn-dark-3d px-2.5 py-1.5 text-xs">◀ Anterior</button>
+                            <span id="mission-page-info" class="text-xs font-bold text-slate-300 tabular-nums">Pág. 1</span>
+                            <button id="mission-next-page" type="button" class="btn-3d btn-dark-3d px-2.5 py-1.5 text-xs">Próxima ▶</button>
+                        </div>
+                    </div>
+
+                    <div id="missions-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ABA 5: ÁLBUM & ELENCO (12.000+ CARTAS SEM DUPLICATAS) -->
+            <section id="panel-album" class="hidden flex flex-col gap-4">
+                <div class="card-surface rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div>
+                            <h2 class="font-roblox text-base sm:text-lg text-white">ÁLBUM HISTÓRICO &amp; ELENCO</h2>
+                            <p class="text-xs text-slate-300">
+                                Mais de 12.000 cartas reais únicas (OVR até 118) sem duplicatas. Clique/toque/OK em qualquer carta para ver detalhes ou contratar.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <input
+                                id="album-search-input"
+                                type="text"
+                                placeholder="Buscar por nome, clube, ano ou posição..."
+                                class="bg-slate-950/80 text-white text-xs rounded-xl px-3 py-2 border"
+                                style="min-height:38px;"
+                            />
+                            <select id="album-rarity-filter" class="bg-slate-950/80 text-white text-xs font-bold rounded-xl px-3 py-2 border" style="min-height:38px;">
+                                <option value="ALL">Todas Raridades</option>
+                                <option value="Lenda">Lenda (até 118)</option>
+                                <option value="Craque">Craque</option>
+                                <option value="Joga Muito">Joga Muito</option>
+                                <option value="Comum">Comum</option>
+                                <option value="Super Ruim">Super Ruim</option>
+                            </select>
+                            <select id="album-owned-filter" class="bg-slate-950/80 text-white text-xs font-bold rounded-xl px-3 py-2 border" style="min-height:38px;">
+                                <option value="ALL">Todas as Cartas</option>
+                                <option value="OWNED">Apenas no Elenco</option>
+                                <option value="DISCOVERED">Descobertas no Álbum</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="album-filter-count" class="text-xs text-slate-400 tabular-nums">Exibindo cartas...</span>
+                        <div class="flex items-center gap-2">
+                            <button id="album-prev-page" type="button" class="btn-3d btn-dark-3d px-2.5 py-1.5 text-xs">◀ Anterior</button>
+                            <span id="album-page-info" class="text-xs font-bold text-slate-300 tabular-nums">Pág. 1</span>
+                            <button id="album-next-page" type="button" class="btn-3d btn-dark-3d px-2.5 py-1.5 text-xs">Próxima ▶</button>
+                        </div>
+                    </div>
+
+                    <div id="album-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="border-t bg-slate-950/80 py-3 px-4 text-center text-[11px] text-slate-400">
+            Football RNG: Construa Sua Equipe • Catálogo Histórico 12.000+ Cartas • Dica: 5 cliques na bola ⚽, botão 🛡️ •••, Ctrl+Shift+A ou ↑↑↓↓←→ abrem o HD Admin.
+        </footer>
+    </div>
+
+    <!-- MODAL DE INSPEÇÃO E CONTRATAÇÃO DE CARTA -->
+    <div id="card-inspect-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-3">
+        <div class="card-surface rounded-2xl max-w-2xl w-full p-4 max-h-[90dvh] overflow-y-auto flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2 border-b pb-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="inspect-rarity-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">Lenda</span>
+                    <span id="inspect-ovr-badge" class="font-roblox text-lg text-white tabular-nums">118 OVR</span>
+                    <span id="inspect-owned-badge" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300">Não contratado</span>
+                </div>
+                <button id="btn-close-inspect" type="button" class="btn-3d btn-dark-3d px-3 py-1 text-xs">✕ Fechar</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div class="sm:col-span-5 flex flex-col items-center gap-2 bg-slate-950/70 p-3 rounded-2xl border">
+                    <canvas id="inspect-portrait-canvas" width="140" height="156" class="rounded-xl border" style="width:140px;height:156px;"></canvas>
+                    <div id="inspect-era-caption" class="text-[11px] text-slate-300 text-center"></div>
+                </div>
+
+                <div class="sm:col-span-7 flex flex-col gap-2.5">
+                    <div>
+                        <h3 id="inspect-name" class="font-roblox text-xl text-white">Nome do Jogador</h3>
+                        <p id="inspect-meta" class="text-xs text-slate-300">Posição • Ano • Clube • Olhos • Cabelo</p>
+                    </div>
+
+                    <div id="inspect-stats-grid" class="grid grid-cols-3 gap-2 text-xs tabular-nums"></div>
+
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button id="btn-inspect-hire" type="button" class="btn-3d btn-green-3d px-3 py-2 text-xs flex-1">
+                            🤝 Contratar Jogador
+                        </button>
+                        <button id="btn-inspect-target" type="button" class="btn-3d btn-blue-3d px-3 py-2 text-xs flex-1">
+                            🎯 Definir como Alvo (+800%)
+                        </button>
+                        <button id="btn-inspect-unselect-target" type="button" class="btn-3d btn-rose-3d px-3 py-2 text-xs hidden">
+                            ↩️ Sair do Alvo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SELEÇÃO DE JOGADOR PARA POSIÇÃO TÁTICA -->
+    <div id="slot-picker-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 flex items-center justify-center p-3">
+        <div class="card-surface rounded-2xl max-w-2xl w-full p-4 max-h-[90dvh] overflow-y-auto flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 border-b pb-2.5">
+                <div>
+                    <h3 id="slot-picker-title" class="font-roblox text-base text-white">Escalar Posição</h3>
+                    <p class="text-xs text-slate-400">Escolha um jogador do seu elenco para esta vaga tática.</p>
+                </div>
+                <button id="btn-close-slot-picker" type="button" class="btn-3d btn-dark-3d px-3 py-1 text-xs">✕ Fechar</button>
+            </div>
+            <div id="slot-picker-list" class="flex flex-col gap-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL SECRETO HD ADMIN -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-3">
+        <div class="card-surface rounded-2xl max-w-2xl w-full p-4 max-h-[90dvh] overflow-y-auto flex flex-col gap-4 border-amber-400/40">
+            <div class="flex items-center justify-between gap-2 border-b pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🛡️</span>
+                    <div>
+                        <h3 class="font-roblox text-base sm:text-lg text-amber-300">MENU SECRETO • HD ADMIN</h3>
+                        <p class="text-[11px] text-slate-300">Controles rápidos de recursos, sorte, 118 OVR, missões, partida e modo 565MB.</p>
+                    </div>
+                </div>
+                <button id="btn-close-admin" type="button" class="btn-3d btn-dark-3d px-3 py-1 text-xs">✕ Fechar</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="admin-add-coins" type="button" class="btn-3d btn-amber-3d py-2.5 px-3 text-xs">
+                    🪙 +100.000 Moedas
+                </button>
+                <button id="admin-add-gems" type="button" class="btn-3d btn-blue-3d py-2.5 px-3 text-xs">
+                    💎 +5.000 Gemas
+                </button>
+                <button id="admin-boost-luck" type="button" class="btn-3d btn-purple-3d py-2.5 px-3 text-xs">
+                    🍀 Alternar Sorte Extrema (25x)
+                </button>
+                <button id="admin-spawn-118" type="button" class="btn-3d btn-green-3d py-2.5 px-3 text-xs">
+                    👑 Contratar Lenda 118 OVR Aleatória
+                </button>
+                <button id="admin-unlock-all-missions" type="button" class="btn-3d btn-green-3d py-2.5 px-3 text-xs">
+                    🎯 Concluir 250 Missões Agora
+                </button>
+                <button id="admin-toggle-lowfx" type="button" class="btn-3d btn-dark-3d py-2.5 px-3 text-xs">
+                    📺 Modo Leve / 565MB: Alternar
+                </button>
+                <button id="admin-finish-match-now" type="button" class="btn-3d btn-blue-3d py-2.5 px-3 text-xs">
+                    ⏱️ Finalizar Partida Ativa Agora
+                </button>
+                <button id="admin-reset-save" type="button" class="btn-3d btn-rose-3d py-2.5 px-3 text-xs">
+                    🗑️ Resetar Progresso Salvo
+                </button>
+            </div>
+
+            <div class="bg-slate-950/80 border rounded-xl p-3 flex flex-col gap-2">
+                <div class="text-xs font-extrabold text-sky-300">⚡ Comando Rápido HD Admin</div>
+                <div class="flex gap-2">
+                    <input
+                        id="admin-cmd-input"
+                        type="text"
+                        placeholder="Ex: :coins 50000 | :gems 500 | :hire neymar | :maxxi"
+                        class="flex-1 bg-slate-900 text-white text-xs rounded-xl px-3 py-2 border"
+                        style="min-height:38px;"
+                    />
+                    <button id="admin-cmd-run" type="button" class="btn-3d btn-amber-3d px-3 py-2 text-xs">
+                        Executar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'football_rng_br_save_v7';
+            const TOTAL_MISSIONS = 6520;
+            const TARGET_CATALOG_SIZE = 12000;
+            const DEFAULT_PORTRAIT_CACHE = 24;
+            const LOW_RAM_PORTRAIT_CACHE = 14;
+
+            const PLATFORMS = {
+                tvbox:   { id: 'tvbox',   label: '📺 TV Box',   bodyClass: 'plat-tvbox' },
+                pc:      { id: 'pc',      label: '💻 PC',       bodyClass: 'plat-pc' },
+                android: { id: 'android', label: '🤖 Android',  bodyClass: 'plat-android' },
+                ios:     { id: 'ios',     label: '🍎 iOS',      bodyClass: 'plat-ios' }
+            };
+
+            const POSITIONS = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'PE', 'PD', 'ATA'];
+
+            const FORMATIONS = {
+                '4-3-3': {
+                    name: '4-3-3',
+                    slots: [
+                        { id: 'LW',  label: 'PE',  pos: 'PE',  row: 0 },
+                        { id: 'ST',  label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'RW',  label: 'PD',  pos: 'PD',  row: 0 },
+                        { id: 'LCM', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'CM',  label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'RCM', label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'LB',  label: 'LE',  pos: 'LAT', row: 2 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RB',  label: 'LD',  pos: 'LAT', row: 2 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 3 }
+                    ]
+                },
+                '4-4-2': {
+                    name: '4-4-2',
+                    slots: [
+                        { id: 'ST1', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'ST2', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'LM',  label: 'PE',  pos: 'PE',  row: 1 },
+                        { id: 'CM1', label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'CM2', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'RM',  label: 'PD',  pos: 'PD',  row: 1 },
+                        { id: 'LB',  label: 'LE',  pos: 'LAT', row: 2 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RB',  label: 'LD',  pos: 'LAT', row: 2 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 3 }
+                    ]
+                },
+                '4-2-3-1': {
+                    name: '4-2-3-1',
+                    slots: [
+                        { id: 'ST',  label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'LAM', label: 'PE',  pos: 'PE',  row: 1 },
+                        { id: 'CAM', label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'RAM', label: 'PD',  pos: 'PD',  row: 1 },
+                        { id: 'LDM', label: 'VOL', pos: 'VOL', row: 2 },
+                        { id: 'RDM', label: 'VOL', pos: 'VOL', row: 2 },
+                        { id: 'LB',  label: 'LE',  pos: 'LAT', row: 3 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 3 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 3 },
+                        { id: 'RB',  label: 'LD',  pos: 'LAT', row: 3 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 4 }
+                    ]
+                },
+                '3-5-2': {
+                    name: '3-5-2',
+                    slots: [
+                        { id: 'ST1', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'ST2', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'LWB', label: 'LE',  pos: 'LAT', row: 1 },
+                        { id: 'LCM', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'CAM', label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'RCM', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'RWB', label: 'LD',  pos: 'LAT', row: 1 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'CB',  label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 3 }
+                    ]
+                },
+                '5-3-2': {
+                    name: '5-3-2',
+                    slots: [
+                        { id: 'ST1', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'ST2', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'LCM', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'CM',  label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'RCM', label: 'VOL', pos: 'VOL', row: 1 },
+                        { id: 'LB',  label: 'LE',  pos: 'LAT', row: 2 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'CB',  label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 2 },
+                        { id: 'RB',  label: 'LD',  pos: 'LAT', row: 2 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 3 }
+                    ]
+                },
+                '4-1-2-1-2': {
+                    name: '4-1-2-1-2',
+                    slots: [
+                        { id: 'ST1', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'ST2', label: 'ATA', pos: 'ATA', row: 0 },
+                        { id: 'CAM', label: 'MEI', pos: 'MEI', row: 1 },
+                        { id: 'LCM', label: 'MEI', pos: 'MEI', row: 2 },
+                        { id: 'RCM', label: 'MEI', pos: 'MEI', row: 2 },
+                        { id: 'CDM', label: 'VOL', pos: 'VOL', row: 3 },
+                        { id: 'LB',  label: 'LE',  pos: 'LAT', row: 4 },
+                        { id: 'LCB', label: 'ZAG', pos: 'ZAG', row: 4 },
+                        { id: 'RCB', label: 'ZAG', pos: 'ZAG', row: 4 },
+                        { id: 'RB',  label: 'LD',  pos: 'LAT', row: 4 },
+                        { id: 'GK',  label: 'GOL', pos: 'GOL', row: 5 }
+                    ]
+                }
+            };
+
+            function getActiveFormation() {
+                const key = (state && state.formation && FORMATIONS[state.formation]) ? state.formation : '4-3-3';
+                return FORMATIONS[key];
+            }
+
+            function getActiveSlots() {
+                return getActiveFormation().slots;
+            }
+
+            const RARITY_META = {
+                'Super Ruim': { label: 'Super Ruim', css: 'rarity-super-ruim', badge: 'text-slate-300', ovrMin: 45, ovrMax: 61, baseWeight: 40.00 },
+                'Comum':      { label: 'Comum',      css: 'rarity-comum',      badge: 'text-sky-300',   ovrMin: 62, ovrMax: 76, baseWeight: 48.85 },
+                'Joga Muito': { label: 'Joga Muito', css: 'rarity-joga-muito', badge: 'text-emerald-300', ovrMin: 77, ovrMax: 88, baseWeight: 8.50 },
+                'Craque':     { label: 'Craque',     css: 'rarity-craque',     badge: 'text-purple-300', ovrMin: 89, ovrMax: 99, baseWeight: 2.20 },
+                'Lenda':      { label: 'Lenda',      css: 'rarity-lenda',      badge: 'text-amber-300',  ovrMin: 100, ovrMax: 118, baseWeight: 0.45 }
+            };
+
+            const EYE_COLORS = [
+                { name: 'Castanho Escuro', iris: '#3b2414', shine: '#ffffff' },
+                { name: 'Castanho Mel',    iris: '#7c4a21', shine: '#fffbeb' },
+                { name: 'Verde Esmeralda', iris: '#1f7a4c', shine: '#ecfdf5' },
+                { name: 'Azul Celeste',    iris: '#2563eb', shine: '#eff6ff' },
+                { name: 'Âmbar Dourado',   iris: '#b45309', shine: '#fef3c7' },
+                { name: 'Cinza Azulado',   iris: '#475569', shine: '#f8fafc' }
+            ];
+
+            const SKIN_TONES = [
+                { base: '#f2c9a5', shadow: '#c9966b', highlight: '#fae0c8' },
+                { base: '#dfb086', shadow: '#b17e54', highlight: '#f0caa6' },
+                { base: '#c58c5e', shadow: '#946038', highlight: '#dca87c' },
+                { base: '#9e673f', shadow: '#714424', highlight: '#ba8157' },
+                { base: '#6e4327', shadow: '#472814', highlight: '#8b5938' }
+            ];
+
+            const HAIR_STYLES = [
+                'curto-classico',
+                'moicano-ano',
+                'topete-era',
+                'cacheado-volume',
+                'liso-medio',
+                'raspado-zero',
+                'faixa-retro',
+                'afro-classico',
+                'rabo-cavalo'
+            ];
+
+            const CLUBS = [
+                'Santos', 'Flamengo', 'Palmeiras', 'São Paulo', 'Corinthians', 'Grêmio', 'Internacional',
+                'Cruzeiro', 'Atlético-MG', 'Botafogo', 'Fluminense', 'Vasco',
+                'Real Madrid', 'Barcelona', 'Atlético de Madrid',
+                'Manchester United', 'Manchester City', 'Liverpool', 'Arsenal', 'Chelsea', 'Tottenham',
+                'Milan', 'Inter de Milão', 'Juventus', 'Napoli', 'Roma',
+                'Bayern de Munique', 'Borussia Dortmund', 'Bayer Leverkusen',
+                'PSG', 'Lyon', 'Marselha', 'Ajax', 'PSV', 'Porto', 'Benfica'
+            ];
+
+            const REAL_PLAYERS_SEED = [
+                { name: 'Pelé', pos: 'ATA', club: 'Santos', years: [1958, 1962, 1970], maxOvr: 118, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 4, kit1: '#ffffff', kit2: '#111827' },
+                { name: 'Neymar Jr.', pos: 'PE', club: 'Santos', years: [2011, 2012, 2013, 2015, 2017], maxOvr: 116, rarity: 'Lenda', hair: 'moicano-ano', eye: 0, skin: 1, kit1: '#ffffff', kit2: '#1e293b' },
+                { name: 'Lionel Messi', pos: 'PD', club: 'Barcelona', years: [2009, 2012, 2015, 2019, 2022], maxOvr: 118, rarity: 'Lenda', hair: 'liso-medio', eye: 0, skin: 0, kit1: '#a50044', kit2: '#004d98' },
+                { name: 'Cristiano Ronaldo', pos: 'ATA', club: 'Real Madrid', years: [2008, 2014, 2017, 2018], maxOvr: 118, rarity: 'Lenda', hair: 'topete-era', eye: 0, skin: 1, kit1: '#f8fafc', kit2: '#1d4ed8' },
+                { name: 'Ronaldo Nazário', pos: 'ATA', club: 'Inter de Milão', years: [1997, 1998, 2002], maxOvr: 117, rarity: 'Lenda', hair: 'raspado-zero', eye: 0, skin: 2, kit1: '#1d4ed8', kit2: '#0f172a' },
+                { name: 'Ronaldinho Gaúcho', pos: 'MEI', club: 'Barcelona', years: [2004, 2005, 2006], maxOvr: 117, rarity: 'Lenda', hair: 'cacheado-volume', eye: 0, skin: 2, kit1: '#a50044', kit2: '#004d98' },
+                { name: 'Zico', pos: 'MEI', club: 'Flamengo', years: [1981, 1982, 1983], maxOvr: 116, rarity: 'Lenda', hair: 'cacheado-volume', eye: 1, skin: 0, kit1: '#dc2626', kit2: '#111827' },
+                { name: 'Diego Maradona', pos: 'MEI', club: 'Napoli', years: [1986, 1987, 1990], maxOvr: 117, rarity: 'Lenda', hair: 'cacheado-volume', eye: 0, skin: 1, kit1: '#38bdf8', kit2: '#ffffff' },
+                { name: 'Zinedine Zidane', pos: 'MEI', club: 'Real Madrid', years: [1998, 2001, 2002, 2006], maxOvr: 116, rarity: 'Lenda', hair: 'raspado-zero', eye: 1, skin: 1, kit1: '#ffffff', kit2: '#334155' },
+                { name: 'Paolo Maldini', pos: 'ZAG', club: 'Milan', years: [1994, 2003, 2005], maxOvr: 115, rarity: 'Lenda', hair: 'liso-medio', eye: 2, skin: 0, kit1: '#dc2626', kit2: '#111827' },
+                { name: 'Cafu', pos: 'LAT', club: 'Milan', years: [1994, 2002, 2004], maxOvr: 114, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 3, kit1: '#dc2626', kit2: '#111827' },
+                { name: 'Roberto Carlos', pos: 'LAT', club: 'Real Madrid', years: [1997, 2002], maxOvr: 114, rarity: 'Lenda', hair: 'raspado-zero', eye: 0, skin: 3, kit1: '#ffffff', kit2: '#eab308' },
+                { name: 'Kaká', pos: 'MEI', club: 'Milan', years: [2007], maxOvr: 114, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 0, kit1: '#dc2626', kit2: '#111827' },
+                { name: 'Romário', pos: 'ATA', club: 'Barcelona', years: [1994], maxOvr: 115, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 2, kit1: '#a50044', kit2: '#004d98' },
+                { name: 'Johan Cruyff', pos: 'MEI', club: 'Ajax', years: [1971, 1973, 1974], maxOvr: 116, rarity: 'Lenda', hair: 'liso-medio', eye: 3, skin: 0, kit1: '#ffffff', kit2: '#dc2626' },
+                { name: 'Franz Beckenbauer', pos: 'ZAG', club: 'Bayern de Munique', years: [1972, 1974, 1976], maxOvr: 116, rarity: 'Lenda', hair: 'curto-classico', eye: 3, skin: 0, kit1: '#dc2626', kit2: '#ffffff' },
+                { name: 'Kylian Mbappé', pos: 'PE', club: 'PSG', years: [2018, 2022, 2024], maxOvr: 115, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 3, kit1: '#1e3a8a', kit2: '#dc2626' },
+                { name: 'Vinícius Júnior', pos: 'PE', club: 'Real Madrid', years: [2022, 2024], maxOvr: 114, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 3, kit1: '#ffffff', kit2: '#eab308' },
+                { name: 'Erling Haaland', pos: 'ATA', club: 'Manchester City', years: [2023, 2024], maxOvr: 114, rarity: 'Lenda', hair: 'liso-medio', eye: 3, skin: 0, kit1: '#38bdf8', kit2: '#ffffff' },
+                { name: 'Kevin De Bruyne', pos: 'MEI', club: 'Manchester City', years: [2020, 2023], maxOvr: 113, rarity: 'Lenda', hair: 'curto-classico', eye: 2, skin: 0, kit1: '#38bdf8', kit2: '#1e293b' },
+                { name: 'Luka Modrić', pos: 'MEI', club: 'Real Madrid', years: [2018], maxOvr: 113, rarity: 'Lenda', hair: 'liso-medio', eye: 3, skin: 0, kit1: '#ffffff', kit2: '#d4af37' },
+                { name: 'Andrés Iniesta', pos: 'MEI', club: 'Barcelona', years: [2010, 2012], maxOvr: 113, rarity: 'Lenda', hair: 'raspado-zero', eye: 0, skin: 0, kit1: '#a50044', kit2: '#004d98' },
+                { name: 'Xavi Hernández', pos: 'VOL', club: 'Barcelona', years: [2009, 2011], maxOvr: 112, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 0, kit1: '#a50044', kit2: '#004d98' },
+                { name: 'Garrincha', pos: 'PD', club: 'Botafogo', years: [1958, 1962], maxOvr: 116, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 3, kit1: '#111827', kit2: '#ffffff' },
+                { name: 'Rivelino', pos: 'MEI', club: 'Corinthians', years: [1970, 1974], maxOvr: 113, rarity: 'Lenda', hair: 'curto-classico', eye: 0, skin: 1, kit1: '#ffffff', kit2: '#111827' },
+                { name: 'Adriano Imperador', pos: 'ATA', club: 'Inter de Milão', years: [2005], maxOvr: 111, rarity: 'Lenda', hair: 'raspado-zero', eye: 0, skin: 3, kit1: '#1d4ed8', kit2: '#0f172a' },
+                { name: 'Thierry Henry', pos: 'ATA', club: 'Arsenal', years: [2004], maxOvr: 114, rarity: 'Lenda', hair: 'raspado-zero', eye: 0, skin: 3, kit1: '#dc2626', kit2: '#ffffff' },
+                { name: 'Sergio Ramos', pos: 'ZAG', club: 'Real Madrid', years: [2014, 2017], maxOvr: 112, rarity: 'Lenda', hair: 'liso-medio', eye: 1, skin: 1, kit1: '#ffffff', kit2: '#eab308' },
+                { name: 'Manuel Neuer', pos: 'GOL', club: 'Bayern de Munique', years: [2014], maxOvr: 113, rarity: 'Lenda', hair: 'curto-classico', eye: 3, skin: 0, kit1: '#16a34a', kit2: '#111827' },
+                { name: 'Alisson Becker', pos: 'GOL', club: 'Liverpool', years: [2019], maxOvr: 110, rarity: 'Lenda', hair: 'curto-classico', eye: 1, skin: 0, kit1: '#dc2626', kit2: '#ffffff' }
+            ];
+
+            const FIRST_NAMES = [
+                'Lucas', 'Gabriel', 'Matheus', 'Pedro', 'Rafael', 'Bruno', 'Gustavo', 'Thiago', 'Felipe', 'Henrique',
+                'Arthur', 'Enzo', 'Caio', 'André', 'Diego', 'Rodrigo', 'Vitor', 'Igor', 'Murilo', 'Samuel',
+                'Mateo', 'Julián', 'Lautaro', 'Facundo', 'Nicolás', 'Alejandro', 'Pablo', 'Álvaro', 'David', 'Martin',
+                'Jude', 'Declan', 'Bukayo', 'Phil', 'Cole', 'Florian', 'Jamal', 'Rodri', 'Pedri', 'Gavi'
+            ];
+
+            const LAST_NAMES = [
+                'Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Carvalho', 'Almeida', 'Nascimento', 'Araújo',
+                'Fernandes', 'Gomes', 'Martins', 'Rocha', 'Ribeiro', 'Alves', 'Monteiro', 'Mendes', 'Barros', 'Freitas',
+                'Martinez', 'Gomez', 'Lopez', 'Sanchez', 'Torres', 'Herrera', 'Ruiz', 'Diaz', 'Moreno', 'Vargas',
+                'Bellingham', 'Saka', 'Foden', 'Palmer', 'Musiala', 'Wirtz', 'Hernandez', 'Kimmich', 'Saliba', 'Valverde'
+            ];
+
+            let catalog = [];
+            const catalogById = new Map();
+            const catalogByRarity = {
+                'Super Ruim': [],
+                'Comum': [],
+                'Joga Muito': [],
+                'Craque': [],
+                'Lenda': []
+            };
+
+            let state = null;
+            let currentSpinCards = [];
+            let lockedSpinIds = new Set();
+            let activeInspectCard = null;
+            let activeSlotId = null;
+            let missionPage = 1;
+            let albumPage = 1;
+            let missionFilterMode = 'ALL';
+            let currentAiOpponent = null;
+            let liveMatchTimer = null;
+            let liveMatchData = null;
+            let lastFocusedElement = null;
+            let secretBallCount = 0;
+            let secretBallTimer = null;
+            let tvSecretStep = 0;
+            let tvSecretTimer = null;
+            let pendingPlatformChoice = 'pc';
+            let appInitialized = false;
+
+            const portraitCache = new Map();
+
+            function formatNum(n) {
+                return Number(n || 0).toLocaleString('pt-BR');
+            }
+
+            function clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            function isLowMemoryEnv() {
+                const mem = typeof navigator !== 'undefined' && navigator.deviceMemory ? Number(navigator.deviceMemory) : 0;
+                const cores = typeof navigator !== 'undefined' && navigator.hardwareConcurrency ? Number(navigator.hardwareConcurrency) : 0;
+                return Boolean(state && state.lowFxMode) || (mem > 0 && mem <= 1) || (cores > 0 && cores <= 2);
+            }
+
+            function getPortraitCacheLimit() {
+                return isLowMemoryEnv() || (state && state.platform === 'tvbox')
+                    ? LOW_RAM_PORTRAIT_CACHE
+                    : DEFAULT_PORTRAIT_CACHE;
+            }
+
+            function trimPortraitCache() {
+                const limit = getPortraitCacheLimit();
+                while (portraitCache.size > limit) {
+                    const firstKey = portraitCache.keys().next().value;
+                    if (firstKey === undefined) break;
+                    portraitCache.delete(firstKey);
+                }
+            }
+
+            function getCardData(cardOrId) {
+                if (!cardOrId) return null;
+                if (typeof cardOrId === 'string') {
+                    return catalogById.get(cardOrId) || null;
+                }
+                if (typeof cardOrId === 'object') {
+                    const base = cardOrId.id && catalogById.has(cardOrId.id) ? catalogById.get(cardOrId.id) : null;
+                    const merged = base ? { ...base, ...cardOrId } : { ...cardOrId };
+                    const ovr = clamp(Number(merged.ovr) || 70, 45, 118);
+                    const pos = POSITIONS.includes(merged.pos) ? merged.pos : 'MEI';
+                    const year = Number(merged.year) || 2024;
+                    return {
+                        id: String(merged.id || (base ? base.id : 'custom_card')),
+                        name: String(merged.name || (base ? base.name : 'Jogador Histórico')),
+                        pos,
+                        club: String(merged.club || (base ? base.club : 'Clube Histórico')),
+                        year,
+                        ovr,
+                        rarity: RARITY_META[merged.rarity] ? merged.rarity : (base ? base.rarity : 'Comum'),
+                        hairStyle: String(merged.hairStyle || resolveYearHairStyle('curto-classico', year)),
+                        eyeColor: merged.eyeColor && merged.eyeColor.iris ? merged.eyeColor : (base ? base.eyeColor : EYE_COLORS[0]),
+                        skinTone: merged.skinTone && merged.skinTone.base ? merged.skinTone : (base ? base.skinTone : SKIN_TONES[0]),
+                        kitPrimary: String(merged.kitPrimary || (base ? base.kitPrimary : '#2563eb')),
+                        kitSecondary: String(merged.kitSecondary || (base ? base.kitSecondary : '#f8fafc')),
+                        stats: merged.stats || (base ? base.stats : buildStatsFromOvr(ovr, pos))
+                    };
+                }
+                return null;
+            }
+
+            function getEraInfo(year) {
+                const y = Number(year) || 2020;
+                if (y <= 1979) {
+                    return { label: 'Retrô 50s-70s', accent: '#f59e0b', bg: '#291d0e' };
+                }
+                if (y <= 1999) {
+                    return { label: 'Vintage 80s-90s', accent: '#38bdf8', bg: '#0c2438' };
+                }
+                if (y <= 2013) {
+                    return { label: 'Era Dourada 00s-13', accent: '#a855f7', bg: '#23113d' };
+                }
+                return { label: 'Moderno HD 14-26', accent: '#10b981', bg: '#09291e' };
+            }
+
+            function resolveYearHairStyle(baseStyle, year) {
+                const y = Number(year) || 2020;
+                if (baseStyle === 'moicano-ano' && y >= 2010 && y <= 2013) return 'moicano-ano';
+                if (baseStyle === 'topete-era' && y >= 2012 && y <= 2018) return 'topete-era';
+                if (baseStyle === 'afro-classico' && y <= 1982) return 'afro-classico';
+                if (baseStyle === 'rabo-cavalo' && y >= 1985 && y <= 2005) return 'rabo-cavalo';
+                if (y <= 1976) return baseStyle === 'liso-medio' ? 'liso-medio' : 'curto-classico';
+                if (y >= 1977 && y <= 1996 && baseStyle === 'curto-classico') return 'faixa-retro';
+                return baseStyle || 'curto-classico';
+            }
+
+            function buildStatsFromOvr(ovr, pos) {
+                const base = clamp(ovr, 45, 118);
+                const jitter = (offset) => clamp(base + offset, 35, 119);
+                if (pos === 'GOL') {
+                    return {
+                        rit: jitter(-14),
+                        fin: jitter(-22),
+                        pas: jitter(-6),
+                        drible: jitter(-12),
+                        def: jitter(3),
+                        fis: jitter(1)
+                    };
+                }
+                if (pos === 'ZAG' || pos === 'LAT') {
+                    return {
+                        rit: jitter(pos === 'LAT' ? 3 : -4),
+                        fin: jitter(-14),
+                        pas: jitter(-2),
+                        drible: jitter(-4),
+                        def: jitter(3),
+                        fis: jitter(2)
+                    };
+                }
+                if (pos === 'VOL' || pos === 'MEI') {
+                    return {
+                        rit: jitter(-2),
+                        fin: jitter(-3),
+                        pas: jitter(3),
+                        drible: jitter(2),
+                        def: jitter(pos === 'VOL' ? 2 : -8),
+                        fis: jitter(-2)
+                    };
+                }
+                return {
+                    rit: jitter(3),
+                    fin: jitter(3),
+                    pas: jitter(-3),
+                    drible: jitter(3),
+                    def: jitter(-18),
+                    fis: jitter(-2)
+                };
+            }
+
+            function buildCatalog() {
+                if (catalog.length >= TARGET_CATALOG_SIZE) return;
+                catalog = [];
+                catalogById.clear();
+                Object.keys(catalogByRarity).forEach((k) => { catalogByRarity[k] = []; });
+
+                const seenSignatures = new Set();
+                let seq = 1;
+
+                function tryAddCard(entry) {
+                    if (catalog.length >= TARGET_CATALOG_SIZE) return false;
+                    const cleanName = String(entry.name || '').trim();
+                    const cleanClub = String(entry.club || '').trim();
+                    const cleanYear = Number(entry.year);
+                    if (!cleanName || !cleanClub || !Number.isFinite(cleanYear)) return false;
+
+                    const sig = `${cleanName.toLowerCase()}|${cleanClub.toLowerCase()}|${cleanYear}`;
+                    if (seenSignatures.has(sig)) return false;
+                    seenSignatures.add(sig);
+
+                    const rarity = RARITY_META[entry.rarity] ? entry.rarity : 'Comum';
+                    const meta = RARITY_META[rarity];
+                    const ovr = clamp(Number(entry.ovr) || meta.ovrMin, meta.ovrMin, meta.ovrMax);
+                    const pos = POSITIONS.includes(entry.pos) ? entry.pos : 'MEI';
+                    const eyeColor = EYE_COLORS[(entry.eyeIndex ?? seq) % EYE_COLORS.length];
+                    const skinTone = SKIN_TONES[(entry.skinIndex ?? seq) % SKIN_TONES.length];
+                    const hairStyle = resolveYearHairStyle(entry.hairStyle, cleanYear);
+
+                    const card = {
+                        id: `card_${seq++}`,
+                        name: cleanName,
+                        pos,
+                        club: cleanClub,
+                        year: cleanYear,
+                        ovr,
+                        rarity,
+                        hairStyle,
+                        eyeColor,
+                        skinTone,
+                        kitPrimary: entry.kitPrimary || '#2563eb',
+                        kitSecondary: entry.kitSecondary || '#f8fafc',
+                        stats: buildStatsFromOvr(ovr, pos)
+                    };
+
+                    catalog.push(card);
+                    catalogById.set(card.id, card);
+                    catalogByRarity[rarity].push(card);
+                    return true;
+                }
+
+                for (const p of REAL_PLAYERS_SEED) {
+                    const years = Array.isArray(p.years) && p.years.length ? p.years : [2015];
+                    for (let i = 0; i < years.length; i++) {
+                        const yr = years[i];
+                        const ovr = clamp(p.maxOvr - (years.length - 1 - i), 100, 118);
+                        tryAddCard({
+                            name: `${p.name} (${yr})`,
+                            pos: p.pos,
+                            club: p.club,
+                            year: yr,
+                            ovr,
+                            rarity: 'Lenda',
+                            hairStyle: p.hair,
+                            eyeIndex: p.eye,
+                            skinIndex: p.skin,
+                            kitPrimary: p.kit1,
+                            kitSecondary: p.kit2
+                        });
+                    }
+                }
+
+                let idx = 0;
+                while (catalog.length < TARGET_CATALOG_SIZE) {
+                    const fn = FIRST_NAMES[idx % FIRST_NAMES.length];
+                    const ln = LAST_NAMES[Math.floor(idx / FIRST_NAMES.length) % LAST_NAMES.length];
+                    const cycle = Math.floor(idx / (FIRST_NAMES.length * LAST_NAMES.length)) + 1;
+                    const club = CLUBS[(idx * 7 + cycle) % CLUBS.length];
+                    const year = 1958 + ((idx * 13 + cycle * 5) % 69);
+                    const pos = POSITIONS[(idx * 3 + cycle) % POSITIONS.length];
+
+                    let rarity = 'Comum';
+                    const mod100 = (idx * 17 + cycle * 11) % 100;
+                    if (mod100 < 2) rarity = 'Lenda';
+                    else if (mod100 < 10) rarity = 'Craque';
+                    else if (mod100 < 28) rarity = 'Joga Muito';
+                    else if (mod100 < 62) rarity = 'Comum';
+                    else rarity = 'Super Ruim';
+
+                    const rMeta = RARITY_META[rarity];
+                    const span = rMeta.ovrMax - rMeta.ovrMin + 1;
+                    const ovr = rMeta.ovrMin + ((idx * 19 + cycle * 7) % span);
+
+                    const displayName = cycle === 1 ? `${fn} ${ln}` : `${fn} ${ln} ${cycle}ª Ed.`;
+                    tryAddCard({
+                        name: displayName,
+                        pos,
+                        club,
+                        year,
+                        ovr,
+                        rarity,
+                        hairStyle: HAIR_STYLES[(idx + cycle) % HAIR_STYLES.length],
+                        eyeIndex: (idx * 3) % EYE_COLORS.length,
+                        skinIndex: (idx * 5) % SKIN_TONES.length,
+                        kitPrimary: club === 'Santos' || club === 'Real Madrid' ? '#f8fafc' : (idx % 2 === 0 ? '#1d4ed8' : '#dc2626'),
+                        kitSecondary: idx % 2 === 0 ? '#facc15' : '#0f172a'
+                    });
+
+                    idx++;
+                    if (idx > 250000) break;
+                }
+            }
+
+            function drawHairOnCanvas(ctx, card) {
+                const style = card.hairStyle || 'curto-classico';
+                const isLightHair = card.year <= 1978 && card.skinTone && card.skinTone.base === '#f2c9a5';
+                const hairColor = isLightHair ? '#78350f' : '#18181b';
+
+                ctx.save();
+                ctx.fillStyle = hairColor;
+                ctx.strokeStyle = hairColor;
+
+                if (style === 'raspado-zero') {
+                    ctx.beginPath();
+                    ctx.arc(70, 56, 25, Math.PI * 1.05, Math.PI * 1.95);
+                    ctx.fill();
+                } else if (style === 'moicano-ano') {
+                    ctx.beginPath();
+                    ctx.moveTo(63, 44);
+                    ctx.quadraticCurveTo(70, 12, 77, 44);
+                    ctx.lineTo(74, 52);
+                    ctx.lineTo(66, 52);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (style === 'topete-era') {
+                    ctx.beginPath();
+                    ctx.moveTo(47, 46);
+                    ctx.quadraticCurveTo(64, 20, 93, 35);
+                    ctx.quadraticCurveTo(88, 49, 47, 46);
+                    ctx.fill();
+                } else if (style === 'cacheado-volume' || style === 'afro-classico') {
+                    const puffs = style === 'afro-classico'
+                        ? [[44, 46, 13], [55, 33, 14], [70, 29, 15], [85, 33, 14], [96, 46, 13], [43, 62, 11], [97, 62, 11]]
+                        : [[46, 48, 10], [55, 36, 11], [70, 32, 12], [85, 36, 11], [94, 48, 10], [44, 62, 9], [96, 62, 9]];
+                    puffs.forEach(([px, py, pr]) => {
+                        ctx.beginPath();
+                        ctx.arc(px, py, pr, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                } else if (style === 'liso-medio' || style === 'rabo-cavalo') {
+                    ctx.beginPath();
+                    ctx.moveTo(43, 44);
+                    ctx.quadraticCurveTo(70, 26, 97, 44);
+                    ctx.lineTo(100, 82);
+                    ctx.lineTo(91, 82);
+                    ctx.lineTo(89, 50);
+                    ctx.lineTo(51, 50);
+                    ctx.lineTo(49, 82);
+                    ctx.lineTo(40, 82);
+                    ctx.closePath();
+                    ctx.fill();
+                    if (style === 'rabo-cavalo') {
+                        ctx.beginPath();
+                        ctx.ellipse(96, 56, 7, 14, 0.25, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else if (style === 'faixa-retro') {
+                    ctx.beginPath();
+                    ctx.arc(70, 56, 25, Math.PI * 1.05, Math.PI * 1.95);
+                    ctx.fill();
+                    ctx.fillStyle = card.kitSecondary || '#facc15';
+                    ctx.fillRect(45, 45, 50, 5);
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(45, 48);
+                    ctx.quadraticCurveTo(70, 29, 95, 48);
+                    ctx.lineTo(93, 55);
+                    ctx.quadraticCurveTo(70, 41, 47, 55);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            function renderPortraitToCanvas(canvas, rawCard) {
+                try {
+                    const card = getCardData(rawCard);
+                    if (!canvas || !card) return;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+
+                    const w = canvas.width || 140;
+                    const h = canvas.height || 156;
+                    const cacheKey = `${card.id}|${card.year}|${card.hairStyle}|${card.eyeColor?.iris || ''}|${w}x${h}`;
+
+                    if (portraitCache.has(cacheKey)) {
+                        ctx.clearRect(0, 0, w, h);
+                        ctx.drawImage(portraitCache.get(cacheKey), 0, 0);
+                        return;
+                    }
+
+                    const off = document.createElement('canvas');
+                    off.width = w;
+                    off.height = h;
+                    const octx = off.getContext('2d');
+                    if (!octx) return;
+
+                    const era = getEraInfo(card.year);
+                    const skin = card.skinTone || SKIN_TONES[0];
+                    const eyes = card.eyeColor || EYE_COLORS[0];
+
+                    octx.fillStyle = era.bg;
+                    octx.fillRect(0, 0, w, h);
+
+                    octx.fillStyle = card.kitPrimary || '#2563eb';
+                    octx.beginPath();
+                    octx.moveTo(18, h);
+                    octx.quadraticCurveTo(32, 108, 60, 104);
+                    octx.lineTo(80, 104);
+                    octx.quadraticCurveTo(108, 108, 122, h);
+                    octx.closePath();
+                    octx.fill();
+
+                    octx.fillStyle = card.kitSecondary || '#ffffff';
+                    octx.fillRect(65, 104, 10, h - 104);
+
+                    octx.fillStyle = skin.shadow;
+                    octx.fillRect(62, 86, 16, 20);
+                    octx.fillStyle = skin.base;
+                    octx.fillRect(64, 86, 12, 18);
+
+                    octx.fillStyle = skin.base;
+                    octx.beginPath();
+                    octx.moveTo(46, 44);
+                    octx.quadraticCurveTo(70, 34, 94, 44);
+                    octx.quadraticCurveTo(97, 68, 89, 83);
+                    octx.quadraticCurveTo(70, 96, 51, 83);
+                    octx.quadraticCurveTo(43, 68, 46, 44);
+                    octx.closePath();
+                    octx.fill();
+
+                    [58.5, 81.5].forEach((ex) => {
+                        octx.fillStyle = '#ffffff';
+                        octx.beginPath();
+                        octx.ellipse(ex, 61, 6, 3.5, 0, 0, Math.PI * 2);
+                        octx.fill();
+
+                        octx.fillStyle = eyes.iris;
+                        octx.beginPath();
+                        octx.arc(ex, 61, 3, 0, Math.PI * 2);
+                        octx.fill();
+
+                        octx.fillStyle = '#090d16';
+                        octx.beginPath();
+                        octx.arc(ex, 61, 1.4, 0, Math.PI * 2);
+                        octx.fill();
+
+                        octx.fillStyle = eyes.shine || '#ffffff';
+                        octx.beginPath();
+                        octx.arc(ex - 1, 59.8, 0.9, 0, Math.PI * 2);
+                        octx.fill();
+                    });
+
+                    octx.strokeStyle = '#18181b';
+                    octx.lineWidth = 1.8;
+                    octx.beginPath();
+                    octx.moveTo(52, 55);
+                    octx.lineTo(64, 56);
+                    octx.moveTo(76, 56);
+                    octx.lineTo(88, 55);
+                    octx.stroke();
+
+                    octx.strokeStyle = '#5c3324';
+                    octx.lineWidth = 2;
+                    octx.beginPath();
+                    octx.moveTo(62, 79);
+                    octx.quadraticCurveTo(70, 82, 78, 79);
+                    octx.stroke();
+
+                    drawHairOnCanvas(octx, card);
+
+                    if (!isLowMemoryEnv() && state && state.platform !== 'tvbox') {
+                        octx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+                        for (let gy = 6; gy < h - 24; gy += 6) {
+                            for (let gx = 6; gx < w - 6; gx += 8) {
+                                octx.fillRect(gx, gy, 1, 1);
+                            }
+                        }
+                    }
+
+                    octx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+                    octx.fillRect(6, h - 22, w - 12, 16);
+                    octx.fillStyle = era.accent;
+                    octx.font = 'bold 9px sans-serif';
+                    octx.textAlign = 'center';
+                    octx.fillText(`${card.year} • ${era.label}`, w / 2, h - 11);
+
+                    trimPortraitCache();
+                    portraitCache.set(cacheKey, off);
+
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.drawImage(off, 0, 0);
+                } catch (e) {
+                    // Fallback seguro
+                }
+            }
+
+            function getDefaultState() {
+                return {
+                    platform: 'pc',
+                    platformSelected: false,
+                    lowFxMode: false,
+                    formation: '4-3-3',
+                    coins: 1500,
+                    gems: 50,
+                    spinsCount: 0,
+                    refreshCount: 0,
+                    hiresCount: 0,
+                    matchesPlayed: 0,
+                    matchesWon: 0,
+                    goalsScored: 0,
+                    difficulty: 'medio',
+                    targetCardId: '',
+                    extremeLuck: false,
+                    ownedIds: [],
+                    discoveredIds: [],
+                    squad: {},
+                    claimedMissions: []
+                };
+            }
+
+            function loadState() {
+                const def = getDefaultState();
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        state = def;
+                        return;
+                    }
+                    const parsed = JSON.parse(raw);
+                    const platId = PLATFORMS[parsed.platform] ? parsed.platform : def.platform;
+                    const formId = FORMATIONS[parsed.formation] ? parsed.formation : def.formation;
+                    state = {
+                        ...def,
+                        ...parsed,
+                        platform: platId,
+                        platformSelected: Boolean(parsed.platformSelected),
+                        lowFxMode: Boolean(parsed.lowFxMode),
+                        formation: formId,
+                        coins: Number.isFinite(Number(parsed.coins)) ? Number(parsed.coins) : def.coins,
+                        gems: Number.isFinite(Number(parsed.gems)) ? Number(parsed.gems) : def.gems,
+                        spinsCount: Number(parsed.spinsCount) || 0,
+                        refreshCount: Number(parsed.refreshCount) || 0,
+                        hiresCount: Number(parsed.hiresCount) || 0,
+                        matchesPlayed: Number(parsed.matchesPlayed) || 0,
+                        matchesWon: Number(parsed.matchesWon) || 0,
+                        goalsScored: Number(parsed.goalsScored) || 0,
+                        difficulty: ['facil', 'medio', 'dificil', 'lenda'].includes(parsed.difficulty) ? parsed.difficulty : 'medio',
+                        targetCardId: (typeof parsed.targetCardId === 'string' && catalogById.has(parsed.targetCardId)) ? parsed.targetCardId : '',
+                        extremeLuck: Boolean(parsed.extremeLuck),
+                        ownedIds: Array.isArray(parsed.ownedIds) ? Array.from(new Set(parsed.ownedIds.filter((id) => catalogById.has(id)))) : [],
+                        discoveredIds: Array.isArray(parsed.discoveredIds) ? Array.from(new Set(parsed.discoveredIds.filter((id) => catalogById.has(id)))) : [],
+                        squad: (parsed.squad && typeof parsed.squad === 'object') ? parsed.squad : {},
+                        claimedMissions: Array.isArray(parsed.claimedMissions) ? Array.from(new Set(parsed.claimedMissions.map(Number))) : []
+                    };
+                } catch (e) {
+                    state = def;
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Ignora erro de armazenamento em modo restrito
+                }
+            }
+
+            function applyPlatformSettings(platId) {
+                const chosen = PLATFORMS[platId] ? platId : 'pc';
+                if (!state) state = getDefaultState();
+                state.platform = chosen;
+                if (chosen === 'tvbox' && !state.lowFxMode) {
+                    state.lowFxMode = true;
+                }
+
+                document.body.classList.remove('plat-tvbox', 'plat-pc', 'plat-android', 'plat-ios', 'low-fx');
+                document.body.classList.add(PLATFORMS[chosen].bodyClass);
+                if (state.lowFxMode || chosen === 'tvbox') {
+                    document.body.classList.add('low-fx');
+                }
+
+                trimPortraitCache();
+                updatePlatformButtonsUI();
+                saveState();
+            }
+
+            function updatePlatformButtonsUI() {
+                pendingPlatformChoice = (state && state.platform) ? state.platform : pendingPlatformChoice;
+                Object.keys(PLATFORMS).forEach((id) => {
+                    const btn = document.getElementById(`plat-choice-${id}`);
+                    if (!btn) return;
+                    const active = id === pendingPlatformChoice;
+                    btn.classList.toggle('selected', active);
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+
+                const badgeBtn = document.getElementById('platform-badge-btn');
+                if (badgeBtn && state) {
+                    const p = PLATFORMS[state.platform] || PLATFORMS.pc;
+                    badgeBtn.textContent = `${p.label}${state.lowFxMode ? ' • 565MB' : ''}`;
+                }
+            }
+
+            function selectAndEnterPlatform(platId, triggerEl) {
+                if (!catalog.length) buildCatalog();
+                if (!state) loadState();
+                const chosen = PLATFORMS[platId] ? platId : 'pc';
+                pendingPlatformChoice = chosen;
+                state.platform = chosen;
+                state.platformSelected = true;
+                applyPlatformSettings(chosen);
+                if (triggerEl) setTvFocus(triggerEl);
+
+                const screen = document.getElementById('platform-selector-screen');
+                if (screen) {
+                    screen.classList.add('hidden');
+                }
+
+                if (!appInitialized) {
+                    finishGameBoot();
+                } else {
+                    updateHud();
+                    renderSpinCards();
+                    renderSquadBuilder();
+                    renderMissions();
+                    renderAlbum();
+                }
+
+                showToast(`Plataforma ${PLATFORMS[chosen].label} selecionada!`, 'success');
+                const spinBtn = document.getElementById('btn-spin-6');
+                if (spinBtn) setTvFocus(spinBtn);
+            }
+
+            function confirmPlatformAndEnter() {
+                selectAndEnterPlatform(pendingPlatformChoice || (state && state.platform) || 'pc');
+            }
+
+            window.__selectAndEnterPlatform = selectAndEnterPlatform;
+            window.__confirmPlatformEntry = confirmPlatformAndEnter;
+
+            function openPlatformSelector() {
+                pendingPlatformChoice = (state && state.platform) || 'pc';
+                updatePlatformButtonsUI();
+                const screen = document.getElementById('platform-selector-screen');
+                if (screen) {
+                    screen.classList.remove('hidden');
+                    const activeBtn = document.getElementById(`plat-choice-${pendingPlatformChoice}`);
+                    if (activeBtn) setTvFocus(activeBtn);
+                }
+            }
+
+            function showToast(message, type) {
+                const area = document.getElementById('toast-area');
+                if (!area) return;
+                const el = document.createElement('div');
+                const borderColor = type === 'error' ? '#fb7185' : (type === 'success' ? '#34d399' : '#38bdf8');
+                el.className = 'card-surface rounded-xl px-3 py-2 text-xs font-bold text-white';
+                el.style.borderLeft = `4px solid ${borderColor}`;
+                el.textContent = String(message || '');
+                area.appendChild(el);
+                if (area.children.length > 3) {
+                    area.removeChild(area.firstChild);
+                }
+                setTimeout(() => {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, 2200);
+            }
+
+            function computeSquadOvr() {
+                const slots = getActiveSlots();
+                let sum = 0;
+                let count = 0;
+                slots.forEach((slot) => {
+                    const card = getCardData(state.squad[slot.id]);
+                    if (card) {
+                        sum += card.ovr;
+                        count++;
+                    }
+                });
+                return count ? Math.round(sum / count) : 0;
+            }
+
+            function computeSquadChemistry() {
+                const slots = getActiveSlots();
+                const cards = slots.map((slot) => getCardData(state.squad[slot.id])).filter(Boolean);
+                if (cards.length < 2) return 0;
+                const clubs = {};
+                const eras = {};
+                let posMatches = 0;
+
+                slots.forEach((slot) => {
+                    const c = getCardData(state.squad[slot.id]);
+                    if (!c) return;
+                    if (c.pos === slot.pos) posMatches++;
+                    clubs[c.club] = (clubs[c.club] || 0) + 1;
+                    const eraLabel = getEraInfo(c.year).label;
+                    eras[eraLabel] = (eras[eraLabel] || 0) + 1;
+                });
+
+                const maxClub = Math.max(...Object.values(clubs));
+                const maxEra = Math.max(...Object.values(eras));
+                const posBonus = Math.round((posMatches / slots.length) * 20);
+                return clamp(Math.round((cards.length / 11) * 45 + posBonus + maxClub * 4 + maxEra * 2), 0, 100);
+            }
+
+            function updateHud() {
+                const coinsEl = document.getElementById('hud-coins');
+                const gemsEl = document.getElementById('hud-gems');
+                const ovrEl = document.getElementById('hud-squad-ovr');
+                const albumEl = document.getElementById('hud-album');
+                const luckBadge = document.getElementById('luck-multiplier-badge');
+                const adminBadge = document.getElementById('admin-badge');
+
+                if (coinsEl) coinsEl.textContent = formatNum(state.coins);
+                if (gemsEl) gemsEl.textContent = formatNum(state.gems);
+                if (ovrEl) ovrEl.textContent = formatNum(computeSquadOvr());
+                if (albumEl) albumEl.textContent = `${formatNum(state.discoveredIds.length)} / ${formatNum(catalog.length)}`;
+
+                if (luckBadge) {
+                    const mult = state.extremeLuck ? '25.0x' : (state.targetCardId ? '+800% Alvo' : '1.0x');
+                    luckBadge.textContent = `Sorte: ${mult}`;
+                }
+                if (adminBadge) {
+                    adminBadge.classList.toggle('hidden', !state.extremeLuck && state.coins < 50000 && state.claimedMissions.length === 0 && !window.__adminOpened);
+                }
+
+                updatePlatformButtonsUI();
+                renderTargetBox();
+            }
+
+            function populateTargetSelect() {
+                const select = document.getElementById('target-player-select');
+                const input = document.getElementById('target-search-input');
+                if (!select) return;
+
+                const query = String(input ? input.value : '').trim().toLowerCase();
+                const seenIds = new Set();
+                const matches = [];
+
+                for (let i = 0; i < catalog.length; i++) {
+                    const c = catalog[i];
+                    if (seenIds.has(c.id)) continue;
+                    if (!query || c.name.toLowerCase().includes(query) || c.club.toLowerCase().includes(query) || String(c.year).includes(query) || c.pos.toLowerCase().includes(query)) {
+                        seenIds.add(c.id);
+                        matches.push(c);
+                        if (matches.length >= 120) break;
+                    }
+                }
+
+                const frag = document.createDocumentFragment();
+                matches.forEach((c) => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.name} • ${c.club} (${c.year}) • ${c.pos} • ${c.ovr} OVR [${c.rarity}]`;
+                    frag.appendChild(opt);
+                });
+
+                select.innerHTML = '';
+                select.appendChild(frag);
+                if (state.targetCardId && catalogById.has(state.targetCardId)) {
+                    const existsInList = Array.from(select.options).some((o) => o.value === state.targetCardId);
+                    if (!existsInList) {
+                        const targetCard = catalogById.get(state.targetCardId);
+                        const opt = document.createElement('option');
+                        opt.value = targetCard.id;
+                        opt.textContent = `${targetCard.name} • ${targetCard.club} (${targetCard.year}) • ${targetCard.pos} • ${targetCard.ovr} OVR [${targetCard.rarity}]`;
+                        select.insertBefore(opt, select.firstChild);
+                    }
+                    select.value = state.targetCardId;
+                }
+            }
+
+            function renderTargetBox() {
+                const box = document.getElementById('active-target-box');
+                const quickExit = document.getElementById('btn-quick-unselect-target');
+                if (!box) return;
+
+                const target = getCardData(state.targetCardId);
+                if (!target) {
+                    box.innerHTML = '<span>Nenhum jogador alvo selecionado.</span>';
+                    if (quickExit) quickExit.classList.add('hidden');
+                    return;
+                }
+
+                box.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-extrabold text-amber-300">ALVO ATIVO (+800% CHANCE)</div>
+                        <div class="text-xs font-black text-white truncate">${target.name} • ${target.club} (${target.year}) • ${target.ovr} OVR</div>
+                    </div>
+                `;
+                if (quickExit) {
+                    quickExit.classList.remove('hidden');
+                    box.appendChild(quickExit);
+                }
+            }
+
+            function exitTargetMode() {
+                state.targetCardId = '';
+                saveState();
+                updateHud();
+                renderSpinCards();
+                syncInspectButtons();
+                showToast('Saiu do modo Jogador Alvo (+800%).', 'info');
+            }
+
+            function setTargetFromSelection() {
+                const select = document.getElementById('target-player-select');
+                const chosenId = select && select.value ? select.value : (catalog[0] ? catalog[0].id : '');
+                const card = getCardData(chosenId);
+                if (!card) {
+                    showToast('Nenhum jogador encontrado para definir como alvo.', 'error');
+                    return;
+                }
+                state.targetCardId = card.id;
+                if (!state.discoveredIds.includes(card.id)) {
+                    state.discoveredIds.push(card.id);
+                }
+                saveState();
+                updateHud();
+                renderSpinCards();
+                syncInspectButtons();
+                showToast(`Alvo definido: ${card.name} (+800% de chance).`, 'success');
+            }
+
+            function hireCard(rawCard) {
+                const card = getCardData(rawCard);
+                if (!card) {
+                    showToast('Jogador inválido para contratação.', 'error');
+                    return false;
+                }
+
+                const alreadyOwned = state.ownedIds.includes(card.id);
+                const cost = alreadyOwned ? 0 : Math.max(150, (card.ovr - 40) * 25);
+
+                if (!alreadyOwned) {
+                    if (state.coins < cost) {
+                        showToast(`Moedas insuficientes para contratar ${card.name} (${formatNum(cost)} 🪙).`, 'error');
+                        return false;
+                    }
+                    state.coins -= cost;
+                    state.ownedIds.push(card.id);
+                    state.hiresCount += 1;
+                }
+
+                if (!state.discoveredIds.includes(card.id)) {
+                    state.discoveredIds.push(card.id);
+                }
+
+                saveState();
+                updateHud();
+                renderSpinCards();
+                renderSquadBuilder();
+                renderAlbum();
+                syncInspectButtons();
+
+                if (alreadyOwned) {
+                    showToast(`${card.name} já faz parte do seu elenco!`, 'info');
+                } else {
+                    showToast(`Contratado: ${card.name} (${card.club}, ${card.year} • ${card.ovr} OVR)!`, 'success');
+                }
+                return true;
+            }
+
+            function pickWeightedRarity() {
+                const mult = state.extremeLuck ? 25 : 1;
+                const weights = {
+                    'Super Ruim': RARITY_META['Super Ruim'].baseWeight,
+                    'Comum': RARITY_META['Comum'].baseWeight,
+                    'Joga Muito': RARITY_META['Joga Muito'].baseWeight * Math.min(mult, 4),
+                    'Craque': RARITY_META['Craque'].baseWeight * Math.min(mult, 8),
+                    'Lenda': RARITY_META['Lenda'].baseWeight * mult
+                };
+                const total = Object.values(weights).reduce((a, b) => a + b, 0);
+                let roll = Math.random() * total;
+                for (const r of Object.keys(weights)) {
+                    roll -= weights[r];
+                    if (roll <= 0) return r;
+                }
+                return 'Comum';
+            }
+
+            function drawUniqueCard(excludeIds) {
+                const targetCard = getCardData(state.targetCardId);
+                if (targetCard && !excludeIds.has(targetCard.id)) {
+                    const baseChance = 0.015;
+                    const boostedChance = Math.min(0.85, baseChance * 9 * (state.extremeLuck ? 2 : 1));
+                    if (Math.random() < boostedChance) {
+                        return targetCard;
+                    }
+                }
+
+                const rarity = pickWeightedRarity();
+                const pool = catalogByRarity[rarity] && catalogByRarity[rarity].length ? catalogByRarity[rarity] : catalog;
+
+                for (let attempt = 0; attempt < 35; attempt++) {
+                    const candidate = pool[Math.floor(Math.random() * pool.length)];
+                    if (candidate && !excludeIds.has(candidate.id)) {
+                        return candidate;
+                    }
+                }
+
+                for (let i = 0; i < catalog.length; i++) {
+                    if (!excludeIds.has(catalog[i].id)) {
+                        return catalog[i];
+                    }
+                }
+                return catalog[0];
+            }
+
+            function runSixCardRoll(isRefresh) {
+                const cost = isRefresh ? 50 : 100;
+                if (state.coins < cost) {
+                    showToast(`Você precisa de ${cost} moedas para ${isRefresh ? 'dar Refresh' : 'girar 6 cartas'}.`, 'error');
+                    return;
+                }
+
+                state.coins -= cost;
+                if (isRefresh) state.refreshCount += 1;
+                else state.spinsCount += 1;
+
+                const usedIds = new Set();
+                const nextCards = new Array(6).fill(null);
+
+                if (isRefresh && currentSpinCards.length === 6) {
+                    for (let i = 0; i < 6; i++) {
+                        const prev = getCardData(currentSpinCards[i]);
+                        if (prev && lockedSpinIds.has(prev.id)) {
+                            nextCards[i] = prev;
+                            usedIds.add(prev.id);
+                        }
+                    }
+                } else {
+                    lockedSpinIds.clear();
+                }
+
+                for (let i = 0; i < 6; i++) {
+                    if (!nextCards[i]) {
+                        const drawn = drawUniqueCard(usedIds);
+                        nextCards[i] = drawn;
+                        usedIds.add(drawn.id);
+                        if (!state.discoveredIds.includes(drawn.id)) {
+                            state.discoveredIds.push(drawn.id);
+                        }
+                    }
+                }
+
+                currentSpinCards = nextCards;
+                saveState();
+                updateHud();
+                renderSpinCards();
+                renderAlbum();
+                showToast(isRefresh ? 'Refresh concluído (cartas sem repetição)!' : '6 cartas sorteadas!', 'success');
+            }
+
+            function createCardElement(rawCard, options) {
+                const card = getCardData(rawCard);
+                const opts = options || {};
+                if (!card) return document.createElement('div');
+
+                const rMeta = RARITY_META[card.rarity] || RARITY_META.Comum;
+                const isLocked = lockedSpinIds.has(card.id);
+                const isOwned = state.ownedIds.includes(card.id);
+                const isTarget = state.targetCardId === card.id;
+
+                const el = document.createElement('div');
+                el.className = `player-card ${rMeta.css} rounded-2xl p-2.5 flex flex-col justify-between gap-2 card-reveal`;
+                el.setAttribute('tabindex', '0');
+                el.setAttribute('role', 'button');
+                el.setAttribute('aria-label', `${card.name}, ${card.pos}, ${card.ovr} OVR, ${card.club}, ${card.year}`);
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between gap-1';
+                topRow.innerHTML = `
+                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-950/75 ${rMeta.badge}">${card.rarity}</span>
+                    <span class="font-roblox text-sm text-white tabular-nums">${card.ovr} OVR</span>
+                `;
+
+                const middleRow = document.createElement('div');
+                middleRow.className = 'flex items-center gap-2.5';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 140;
+                canvas.height = 156;
+                canvas.className = 'rounded-xl border shrink-0';
+                canvas.style.width = '64px';
+                canvas.style.height = '72px';
+                renderPortraitToCanvas(canvas, card);
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+                info.innerHTML = `
+                    <div class="font-roblox text-xs sm:text-sm text-white truncate">${card.name}</div>
+                    <div class="text-[11px] text-slate-200 truncate">${card.pos} • ${card.club} (${card.year})</div>
+                    <div class="text-[10px] text-slate-300 truncate mt-0.5">
+                        Olhos: ${card.eyeColor?.name || 'Castanho'} • ${isOwned ? '✅ No Elenco' : (isTarget ? '🎯 Alvo' : 'Disponível')}
+                    </div>
+                `;
+
+                middleRow.appendChild(canvas);
+                middleRow.appendChild(info);
+
+                const actionRow = document.createElement('div');
+                actionRow.className = 'flex items-center gap-1.5 pt-1 border-t';
+
+                const hireBtn = document.createElement('button');
+                hireBtn.type = 'button';
+                hireBtn.className = `btn-3d ${isOwned ? 'btn-dark-3d' : 'btn-green-3d'} px-2 py-1 text-[11px] flex-1`;
+                hireBtn.style.minHeight = '32px';
+                hireBtn.textContent = isOwned ? '✓ Contratado' : '🤝 Contratar';
+                hireBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    hireCard(card);
+                });
+
+                actionRow.appendChild(hireBtn);
+
+                if (opts.allowLock) {
+                    const lockBtn = document.createElement('button');
+                    lockBtn.type = 'button';
+                    lockBtn.className = `btn-3d ${isLocked ? 'btn-amber-3d' : 'btn-dark-3d'} px-2 py-1 text-[11px]`;
+                    lockBtn.style.minHeight = '32px';
+                    lockBtn.textContent = isLocked ? '🔒' : '🔓';
+                    lockBtn.title = isLocked ? 'Destravar carta no Refresh' : 'Travar carta no Refresh';
+                    lockBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        if (lockedSpinIds.has(card.id)) lockedSpinIds.delete(card.id);
+                        else lockedSpinIds.add(card.id);
+                        renderSpinCards();
+                    });
+                    actionRow.appendChild(lockBtn);
+                }
+
+                el.appendChild(topRow);
+                el.appendChild(middleRow);
+                el.appendChild(actionRow);
+
+                el.addEventListener('click', () => {
+                    openCardInspect(card, el);
+                });
+
+                return el;
+            }
+
+            function renderSpinCards() {
+                const grid = document.getElementById('spin-cards-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                if (!currentSpinCards.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'col-span-full bg-slate-950/70 border rounded-2xl p-6 text-center text-xs text-slate-300';
+                    empty.textContent = 'Clique/toque em "Girar 6 Cartas" para sortear 6 cartas sem repetição.';
+                    grid.appendChild(empty);
+                    return;
+                }
+
+                const seen = new Set();
+                currentSpinCards.forEach((raw) => {
+                    const card = getCardData(raw);
+                    if (card && !seen.has(card.id)) {
+                        seen.add(card.id);
+                        grid.appendChild(createCardElement(card, { allowLock: true }));
+                    }
+                });
+            }
+
+            function collectAllSpinCards() {
+                if (!currentSpinCards.length) {
+                    showToast('Nenhuma carta no giro para coletar.', 'info');
+                    return;
+                }
+                let hiredNow = 0;
+                currentSpinCards.forEach((raw) => {
+                    const card = getCardData(raw);
+                    if (card && !state.ownedIds.includes(card.id)) {
+                        const cost = Math.max(150, (card.ovr - 40) * 25);
+                        if (state.coins >= cost) {
+                            state.coins -= cost;
+                            state.ownedIds.push(card.id);
+                            state.hiresCount += 1;
+                            hiredNow++;
+                        }
+                    }
+                    if (card && !state.discoveredIds.includes(card.id)) {
+                        state.discoveredIds.push(card.id);
+                    }
+                });
+                saveState();
+                updateHud();
+                renderSpinCards();
+                renderSquadBuilder();
+                renderAlbum();
+                showToast(hiredNow > 0 ? `${hiredNow} nova(s) carta(s) contratada(s)!` : 'Cartas adicionadas ao álbum!', 'success');
+            }
+
+            function syncInspectButtons() {
+                const card = getCardData(activeInspectCard);
+                const hireBtn = document.getElementById('btn-inspect-hire');
+                const targetBtn = document.getElementById('btn-inspect-target');
+                const unselectBtn = document.getElementById('btn-inspect-unselect-target');
+                const ownedBadge = document.getElementById('inspect-owned-badge');
+
+                if (!card) return;
+                const isOwned = state.ownedIds.includes(card.id);
+                const isTarget = state.targetCardId === card.id;
+
+                if (hireBtn) {
+                    hireBtn.textContent = isOwned ? '✓ Já no Elenco' : '🤝 Contratar Jogador';
+                }
+                if (targetBtn) {
+                    targetBtn.textContent = isTarget ? '🎯 Alvo Ativo (+800%)' : '🎯 Definir como Alvo (+800%)';
+                }
+                if (unselectBtn) {
+                    unselectBtn.classList.toggle('hidden', !isTarget);
+                }
+                if (ownedBadge) {
+                    ownedBadge.textContent = isOwned ? '✅ Contratado' : 'Disponível p/ Contratação';
+                }
+            }
+
+            function openCardInspect(rawCard, triggerEl) {
+                try {
+                    const card = getCardData(rawCard);
+                    const modal = document.getElementById('card-inspect-modal');
+                    if (!card || !modal) return;
+
+                    lastFocusedElement = triggerEl || document.activeElement;
+                    activeInspectCard = card;
+
+                    const rMeta = RARITY_META[card.rarity] || RARITY_META.Comum;
+                    const era = getEraInfo(card.year);
+
+                    const rarityEl = document.getElementById('inspect-rarity-badge');
+                    const ovrEl = document.getElementById('inspect-ovr-badge');
+                    const nameEl = document.getElementById('inspect-name');
+                    const metaEl = document.getElementById('inspect-meta');
+                    const eraCap = document.getElementById('inspect-era-caption');
+                    const statsGrid = document.getElementById('inspect-stats-grid');
+                    const canvas = document.getElementById('inspect-portrait-canvas');
+
+                    if (rarityEl) {
+                        rarityEl.textContent = card.rarity;
+                        rarityEl.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 ${rMeta.badge}`;
+                    }
+                    if (ovrEl) ovrEl.textContent = `${card.ovr} OVR`;
+                    if (nameEl) nameEl.textContent = card.name;
+                    if (metaEl) {
+                        metaEl.textContent = `${card.pos} • ${card.club} • Ano ${card.year} • Olhos: ${card.eyeColor?.name || 'Castanho'} • Cabelo: ${card.hairStyle}`;
+                    }
+                    if (eraCap) {
+                        eraCap.textContent = `${era.label} (${card.year})`;
+                    }
+                    if (statsGrid) {
+                        const s = card.stats || {};
+                        statsGrid.innerHTML = [
+                            ['RIT', s.rit], ['FIN', s.fin], ['PAS', s.pas],
+                            ['DRI', s.drible], ['DEF', s.def], ['FIS', s.fis]
+                        ].map(([k, v]) => `
+                            <div class="bg-slate-950/80 border rounded-xl p-2 flex items-center justify-between">
+                                <span class="text-slate-400 font-bold">${k}</span>
+                                <span class="text-white font-extrabold">${v ?? card.ovr}</span>
+                            </div>
+                        `).join('');
+                    }
+                    if (canvas) {
+                        renderPortraitToCanvas(canvas, card);
+                    }
+
+                    syncInspectButtons();
+                    modal.classList.remove('hidden');
+                    const closeBtn = document.getElementById('btn-close-inspect');
+                    if (closeBtn) setTvFocus(closeBtn);
+                } catch (e) {
+                    showToast('Erro leve ao abrir carta, tente novamente.', 'error');
+                }
+            }
+
+            function closeModalById(id) {
+                const modal = document.getElementById(id);
+                if (!modal || modal.classList.contains('hidden')) return false;
+                modal.classList.add('hidden');
+                if (id === 'card-inspect-modal') activeInspectCard = null;
+                if (id === 'slot-picker-modal') activeSlotId = null;
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    setTvFocus(lastFocusedElement);
+                    lastFocusedElement = null;
+                }
+                return true;
+            }
+
+            function changeFormation(nextFormId) {
+                if (!FORMATIONS[nextFormId]) return;
+                state.formation = nextFormId;
+                saveState();
+                updateHud();
+                renderSquadBuilder();
+                renderMatchSetup();
+                showToast(`Formação alterada para ${nextFormId}!`, 'success');
+            }
+
+            function renderSquadBuilder() {
+                const formation = getActiveFormation();
+                const slots = formation.slots;
+                const pitch = document.getElementById('pitch-formation-field');
+                const heading = document.getElementById('squad-formation-heading');
+                const formSel = document.getElementById('formation-select');
+                const benchList = document.getElementById('squad-bench-list');
+                const countBadge = document.getElementById('squad-count-badge');
+                const chemText = document.getElementById('squad-chemistry-text');
+                const filterInput = document.getElementById('squad-filter-input');
+
+                if (heading) heading.textContent = `ESCALAÇÃO TITULAR • ${formation.name}`;
+                if (formSel) formSel.value = formation.name;
+
+                if (countBadge) {
+                    countBadge.textContent = `${formatNum(state.ownedIds.length)} contratados`;
+                }
+                if (chemText) {
+                    const chem = computeSquadChemistry();
+                    chemText.textContent = `Formação ${formation.name} • Entrosamento: ${chem}% • OVR Médio: ${computeSquadOvr()} • Clique/toque/OK em uma vaga para escalar.`;
+                }
+
+                if (pitch) {
+                    pitch.innerHTML = '';
+                    const rowMap = new Map();
+                    slots.forEach((s) => {
+                        if (!rowMap.has(s.row)) rowMap.set(s.row, []);
+                        rowMap.get(s.row).push(s);
+                    });
+                    const sortedRows = Array.from(rowMap.keys()).sort((a, b) => a - b);
+
+                    sortedRows.forEach((rIdx) => {
+                        const rowSlots = rowMap.get(rIdx);
+                        const rowEl = document.createElement('div');
+                        rowEl.className = 'flex items-center justify-around gap-1.5 sm:gap-2 flex-wrap';
+
+                        rowSlots.forEach((slot) => {
+                            const assigned = getCardData(state.squad[slot.id]);
+                            const slotBtn = document.createElement('button');
+                            slotBtn.type = 'button';
+                            slotBtn.className = 'bg-slate-950/85 border rounded-xl px-2 py-1.5 text-center cursor-pointer';
+                            slotBtn.style.minHeight = '50px';
+                            slotBtn.style.minWidth = '74px';
+                            slotBtn.style.maxWidth = '126px';
+
+                            if (assigned) {
+                                slotBtn.innerHTML = `
+                                    <div class="text-[10px] font-black text-emerald-300">${slot.label} • ${assigned.ovr}</div>
+                                    <div class="text-xs font-extrabold text-white truncate">${assigned.name}</div>
+                                `;
+                            } else {
+                                slotBtn.innerHTML = `
+                                    <div class="text-[10px] font-black text-amber-300">${slot.label}</div>
+                                    <div class="text-[11px] text-slate-300">+ Escalar</div>
+                                `;
+                            }
+
+                            slotBtn.addEventListener('click', () => openSlotPicker(slot, slotBtn));
+                            rowEl.appendChild(slotBtn);
+                        });
+
+                        pitch.appendChild(rowEl);
+                    });
+                }
+
+                if (benchList) {
+                    benchList.innerHTML = '';
+                    const q = String(filterInput ? filterInput.value : '').trim().toLowerCase();
+                    const seenOwned = new Set();
+                    const ownedCards = state.ownedIds
+                        .filter((id) => {
+                            if (seenOwned.has(id)) return false;
+                            seenOwned.add(id);
+                            return true;
+                        })
+                        .map((id) => getCardData(id))
+                        .filter(Boolean)
+                        .filter((c) => !q || c.name.toLowerCase().includes(q) || c.club.toLowerCase().includes(q) || String(c.year).includes(q) || c.pos.toLowerCase().includes(q))
+                        .sort((a, b) => b.ovr - a.ovr);
+
+                    if (!ownedCards.length) {
+                        benchList.innerHTML = '<div class="text-xs text-slate-400 p-3 text-center">Nenhum jogador contratado encontrado.</div>';
+                        return;
+                    }
+
+                    ownedCards.slice(0, 60).forEach((card) => {
+                        const item = document.createElement('div');
+                        item.className = 'bg-slate-950/80 border rounded-xl p-2 flex items-center justify-between gap-2';
+                        item.innerHTML = `
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-white truncate">${card.name}</div>
+                                <div class="text-[11px] text-slate-300 truncate">${card.pos} • ${card.ovr} OVR • ${card.club} (${card.year})</div>
+                            </div>
+                        `;
+                        const autoBtn = document.createElement('button');
+                        autoBtn.type = 'button';
+                        autoBtn.className = 'btn-3d btn-blue-3d px-2.5 py-1 text-[11px] shrink-0';
+                        autoBtn.style.minHeight = '32px';
+                        autoBtn.textContent = 'Escalar';
+                        autoBtn.addEventListener('click', () => {
+                            const activeSlots = getActiveSlots();
+                            const matchingSlot = activeSlots.find((s) => s.pos === card.pos && !state.squad[s.id])
+                                || activeSlots.find((s) => s.pos === card.pos)
+                                || activeSlots[Math.floor(activeSlots.length / 2)];
+                            state.squad[matchingSlot.id] = card.id;
+                            saveState();
+                            updateHud();
+                            renderSquadBuilder();
+                            showToast(`${card.name} escalado em ${matchingSlot.label} (${formation.name})!`, 'success');
+                        });
+                        item.appendChild(autoBtn);
+                        benchList.appendChild(item);
+                    });
+                }
+            }
+
+            function openSlotPicker(slot, triggerEl) {
+                const modal = document.getElementById('slot-picker-modal');
+                const title = document.getElementById('slot-picker-title');
+                const list = document.getElementById('slot-picker-list');
+                if (!modal || !list) return;
+
+                lastFocusedElement = triggerEl || document.activeElement;
+                activeSlotId = slot.id;
+                if (title) title.textContent = `Escalar Posição: ${slot.label} (${slot.pos}) • ${getActiveFormation().name}`;
+                list.innerHTML = '';
+
+                if (state.squad[slot.id]) {
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'btn-3d btn-rose-3d py-2 px-3 text-xs w-full';
+                    removeBtn.textContent = 'Remover Jogador desta Posição';
+                    removeBtn.addEventListener('click', () => {
+                        delete state.squad[slot.id];
+                        saveState();
+                        updateHud();
+                        renderSquadBuilder();
+                        closeModalById('slot-picker-modal');
+                    });
+                    list.appendChild(removeBtn);
+                }
+
+                const candidates = Array.from(new Set(state.ownedIds))
+                    .map((id) => getCardData(id))
+                    .filter(Boolean)
+                    .sort((a, b) => {
+                        const aMatch = a.pos === slot.pos ? 1 : 0;
+                        const bMatch = b.pos === slot.pos ? 1 : 0;
+                        if (aMatch !== bMatch) return bMatch - aMatch;
+                        return b.ovr - a.ovr;
+                    });
+
+                if (!candidates.length) {
+                    const msg = document.createElement('div');
+                    msg.className = 'text-xs text-slate-300 p-3 text-center';
+                    msg.textContent = 'Você ainda não contratou jogadores. Vá em Giros ou Álbum e clique em Contratar.';
+                    list.appendChild(msg);
+                } else {
+                    candidates.slice(0, 40).forEach((card) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'bg-slate-950/90 hover:bg-slate-800 border rounded-xl p-2.5 flex items-center justify-between gap-2 text-left cursor-pointer w-full';
+                        btn.innerHTML = `
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-white truncate">${card.name}</div>
+                                <div class="text-[11px] text-slate-300 truncate">${card.pos} • ${card.club} (${card.year})</div>
+                            </div>
+                            <span class="font-roblox text-xs text-emerald-300 shrink-0">${card.ovr} OVR</span>
+                        `;
+                        btn.addEventListener('click', () => {
+                            state.squad[slot.id] = card.id;
+                            saveState();
+                            updateHud();
+                            renderSquadBuilder();
+                            closeModalById('slot-picker-modal');
+                            showToast(`${card.name} escalado como ${slot.label}!`, 'success');
+                        });
+                        list.appendChild(btn);
+                    });
+                }
+
+                modal.classList.remove('hidden');
+                const closeBtn = document.getElementById('btn-close-slot-picker');
+                if (closeBtn) setTvFocus(closeBtn);
+            }
+
+            function autoPickBestEleven() {
+                if (!state.ownedIds.length) {
+                    showToast('Contrate jogadores primeiro para montar o Melhor XI.', 'info');
+                    return;
+                }
+                const slots = getActiveSlots();
+                const pool = Array.from(new Set(state.ownedIds)).map((id) => getCardData(id)).filter(Boolean).sort((a, b) => b.ovr - a.ovr);
+                const used = new Set();
+                const nextSquad = { ...state.squad };
+
+                slots.forEach((slot) => {
+                    const exact = pool.find((c) => !used.has(c.id) && c.pos === slot.pos);
+                    const pick = exact || pool.find((c) => !used.has(c.id));
+                    if (pick) {
+                        nextSquad[slot.id] = pick.id;
+                        used.add(pick.id);
+                    }
+                });
+
+                state.squad = nextSquad;
+                saveState();
+                updateHud();
+                renderSquadBuilder();
+                showToast(`Melhor XI escalado na formação ${getActiveFormation().name}!`, 'success');
+            }
+
+            function clearSquad() {
+                const slots = getActiveSlots();
+                slots.forEach((slot) => {
+                    delete state.squad[slot.id];
+                });
+                saveState();
+                updateHud();
+                renderSquadBuilder();
+                showToast(`Escalação da formação ${getActiveFormation().name} limpa.`, 'info');
+            }
+
+            function generateAiOpponent() {
+                const slots = getActiveSlots();
+                const diff = state.difficulty || 'medio';
+                const ovrRange = {
+                    facil: [64, 76],
+                    medio: [76, 88],
+                    dificil: [88, 102],
+                    lenda: [104, 118]
+                }[diff] || [76, 88];
+
+                const aiNames = [
+                    'IA Beta Atlântico', 'IA Beta Meridional', 'IA Beta Galáctico',
+                    'IA Beta Continental', 'IA Beta Estrela', 'IA Beta Imperial'
+                ];
+                const teamName = aiNames[Math.floor(Math.random() * aiNames.length)];
+                const xi = [];
+                const usedIds = new Set();
+
+                slots.forEach((slot, idx) => {
+                    const targetOvr = ovrRange[0] + ((idx * 3 + Math.floor(Math.random() * 5)) % (ovrRange[1] - ovrRange[0] + 1));
+                    let chosen = catalog.find((c) => !usedIds.has(c.id) && c.pos === slot.pos && Math.abs(c.ovr - targetOvr) <= 6);
+                    if (!chosen) {
+                        chosen = catalog.find((c) => !usedIds.has(c.id)) || catalog[0];
+                    }
+                    usedIds.add(chosen.id);
+                    xi.push({
+                        slotLabel: slot.label,
+                        card: chosen,
+                        shirtNo: ((idx * 3 + 1) % 99) + 1
+                    });
+                });
+
+                const avgOvr = Math.round(xi.reduce((acc, item) => acc + item.card.ovr, 0) / xi.length);
+                currentAiOpponent = {
+                    name: teamName,
+                    ovr: avgOvr,
+                    xi
+                };
+                renderMatchSetup();
+            }
+
+            function getHomeMatchSquad() {
+                const slots = getActiveSlots();
+                const list = [];
+                slots.forEach((slot, i) => {
+                    const card = getCardData(state.squad[slot.id]);
+                    if (card) {
+                        list.push({ slotLabel: slot.label, card, shirtNo: ((i * 2 + 7) % 99) + 1 });
+                    }
+                });
+                if (!list.length) {
+                    const fallback = Array.from(new Set(state.ownedIds)).slice(0, 11).map((id, i) => ({
+                        slotLabel: slots[i]?.label || 'MEI',
+                        card: getCardData(id),
+                        shirtNo: i + 1
+                    })).filter((x) => Boolean(x.card));
+                    if (fallback.length) return fallback;
+                    return [{
+                        slotLabel: 'ATA',
+                        card: catalog[0],
+                        shirtNo: 10
+                    }];
+                }
+                return list;
+            }
+
+            function renderMatchSetup() {
+                if (!currentAiOpponent) generateAiOpponent();
+                const formation = getActiveFormation();
+                const homeSquad = getHomeMatchSquad();
+                const homeOvr = Math.round(homeSquad.reduce((s, x) => s + x.card.ovr, 0) / homeSquad.length);
+
+                const homeLabelEl = document.getElementById('match-home-label');
+                const homeOvrEl = document.getElementById('match-home-ovr');
+                const awayNameEl = document.getElementById('match-away-name');
+                const awayOvrEl = document.getElementById('match-away-ovr');
+                const diffSel = document.getElementById('match-difficulty-select');
+
+                if (homeLabelEl) homeLabelEl.textContent = `Seu Time (${formation.name})`;
+                if (diffSel) diffSel.value = state.difficulty;
+                if (homeOvrEl) homeOvrEl.textContent = `OVR: ${homeOvr}`;
+                if (awayNameEl) awayNameEl.textContent = currentAiOpponent.name;
+                if (awayOvrEl) awayOvrEl.textContent = `OVR: ${currentAiOpponent.ovr} • Clubes Mistos`;
+
+                renderMatchActors(homeSquad[homeSquad.length - 1]?.card || homeSquad[0].card, currentAiOpponent.xi[9]?.card || currentAiOpponent.xi[0].card);
+            }
+
+            function renderMatchActors(homeActorCard, awayActorCard) {
+                const layer = document.getElementById('match-actors-layer');
+                if (!layer) return;
+                const h = getCardData(homeActorCard) || catalog[0];
+                const a = getCardData(awayActorCard) || catalog[1];
+
+                layer.innerHTML = `
+                    <div class="bg-slate-950/75 border rounded-2xl p-2.5 flex flex-col items-center gap-1">
+                        <div class="text-[11px] font-black text-emerald-300 truncate max-w-full">▲ ${h.name}</div>
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-roblox text-sm border" style="background:${h.kitPrimary};color:${h.kitSecondary};border-color:rgba(255,255,255,0.4);">
+                            #${(h.ovr % 89) + 10}
+                        </div>
+                        <div class="text-[10px] text-slate-300 truncate max-w-full">${h.club} • ${h.ovr}</div>
+                    </div>
+                    <div class="bg-slate-950/75 border rounded-2xl p-2.5 flex flex-col items-center gap-1">
+                        <div class="text-[11px] font-black text-rose-300 truncate max-w-full">▲ ${a.name}</div>
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-roblox text-sm border" style="background:${a.kitPrimary};color:${a.kitSecondary};border-color:rgba(255,255,255,0.4);">
+                            #${(a.ovr % 89) + 1}
+                        </div>
+                        <div class="text-[10px] text-slate-300 truncate max-w-full">${a.club} • ${a.ovr}</div>
+                    </div>
+                `;
+            }
+
+            function appendMatchFeed(text) {
+                const feed = document.getElementById('match-feed');
+                if (!feed) return;
+                const line = document.createElement('div');
+                line.className = 'bg-slate-900/90 border rounded-lg px-2.5 py-1.5';
+                line.textContent = text;
+                feed.insertBefore(line, feed.firstChild);
+                if (feed.children.length > 35) {
+                    feed.removeChild(feed.lastChild);
+                }
+            }
+
+            function startTwoHalfMatch() {
+                if (liveMatchTimer) clearInterval(liveMatchTimer);
+                if (!currentAiOpponent) generateAiOpponent();
+
+                const homeSquad = getHomeMatchSquad();
+                const awaySquad = currentAiOpponent.xi;
+                const homeOvr = Math.round(homeSquad.reduce((s, x) => s + x.card.ovr, 0) / homeSquad.length);
+                const awayOvr = currentAiOpponent.ovr;
+
+                liveMatchData = {
+                    half: 1,
+                    secInHalf: 0,
+                    homeGoals: 0,
+                    awayGoals: 0,
+                    homeSquad,
+                    awaySquad,
+                    homeOvr,
+                    awayOvr
+                };
+
+                document.getElementById('match-feed').innerHTML = '';
+                document.getElementById('btn-start-match')?.classList.add('hidden');
+                document.getElementById('btn-stop-match')?.classList.remove('hidden');
+
+                appendMatchFeed(`Apito inicial! 1º Tempo (90s) começou: Seu Time (${homeOvr}) x ${currentAiOpponent.name} (${awayOvr}).`);
+
+                liveMatchTimer = setInterval(() => {
+                    if (!liveMatchData) return;
+                    liveMatchData.secInHalf += 1;
+
+                    const hPlayer = liveMatchData.homeSquad[Math.floor(Math.random() * liveMatchData.homeSquad.length)].card;
+                    const aPlayer = liveMatchData.awaySquad[Math.floor(Math.random() * liveMatchData.awaySquad.length)].card;
+                    renderMatchActors(hPlayer, aPlayer);
+
+                    if (liveMatchData.secInHalf % 6 === 0) {
+                        const diffFactor = (liveMatchData.homeOvr - liveMatchData.awayOvr) * 0.008;
+                        const homeAttackChance = clamp(0.52 + diffFactor, 0.2, 0.82);
+
+                        if (Math.random() < homeAttackChance) {
+                            if (Math.random() < 0.24) {
+                                liveMatchData.homeGoals += 1;
+                                state.goalsScored += 1;
+                                const msg = `⚽ GOL DO SEU TIME! ${hPlayer.name} (${hPlayer.club}, ${hPlayer.year}) marca no ${liveMatchData.half}º tempo!`;
+                                document.getElementById('match-last-event').textContent = msg;
+                                document.getElementById('arena-ball-status').textContent = `Gol de ${hPlayer.name}!`;
+                                appendMatchFeed(`[${liveMatchData.half}T ${liveMatchData.secInHalf}s] ${msg}`);
+                            } else {
+                                const msg = `⚡ Ataque de ${hPlayer.name} (${hPlayer.club})!`;
+                                document.getElementById('match-last-event').textContent = msg;
+                                document.getElementById('arena-ball-status').textContent = `Com ${hPlayer.name}`;
+                                appendMatchFeed(`[${liveMatchData.half}T ${liveMatchData.secInHalf}s] ${msg}`);
+                            }
+                        } else {
+                            if (Math.random() < 0.22) {
+                                liveMatchData.awayGoals += 1;
+                                const msg = `🥅 Gol de ${aPlayer.name} (${aPlayer.club} • IA Beta) no ${liveMatchData.half}º tempo.`;
+                                document.getElementById('match-last-event').textContent = msg;
+                                document.getElementById('arena-ball-status').textContent = `Gol de ${aPlayer.name}!`;
+                                appendMatchFeed(`[${liveMatchData.half}T ${liveMatchData.secInHalf}s] ${msg}`);
+                            } else {
+                                const msg = `🛡️ ${aPlayer.name} (${aPlayer.club}) trabalha a bola pela IA Beta.`;
+                                document.getElementById('match-last-event').textContent = msg;
+                                document.getElementById('arena-ball-status').textContent = `Com ${aPlayer.name}`;
+                                appendMatchFeed(`[${liveMatchData.half}T ${liveMatchData.secInHalf}s] ${msg}`);
+                            }
+                        }
+                    }
+
+                    document.getElementById('match-half-badge').textContent = `${liveMatchData.half}º TEMPO • 90s`;
+                    document.getElementById('match-scoreboard').innerHTML = `${liveMatchData.homeGoals} <span class="text-slate-500 mx-1">x</span> ${liveMatchData.awayGoals}`;
+                    document.getElementById('match-clock').textContent = `${String(liveMatchData.secInHalf).padStart(2, '0')}s / 90s`;
+
+                    if (liveMatchData.secInHalf >= 90) {
+                        if (liveMatchData.half === 1) {
+                            liveMatchData.half = 2;
+                            liveMatchData.secInHalf = 0;
+                            appendMatchFeed('Intervalo encerrado! Começa o 2º Tempo (90s).');
+                        } else {
+                            finishMatch();
+                        }
+                    }
+                }, 250);
+            }
+
+            function finishMatch() {
+                if (liveMatchTimer) {
+                    clearInterval(liveMatchTimer);
+                    liveMatchTimer = null;
+                }
+                document.getElementById('btn-start-match')?.classList.remove('hidden');
+                document.getElementById('btn-stop-match')?.classList.add('hidden');
+
+                if (!liveMatchData) return;
+                const won = liveMatchData.homeGoals > liveMatchData.awayGoals;
+                const draw = liveMatchData.homeGoals === liveMatchData.awayGoals;
+
+                state.matchesPlayed += 1;
+                if (won) state.matchesWon += 1;
+
+                const rewardCoins = won ? 600 : (draw ? 250 : 120);
+                const rewardGems = won ? 15 : (draw ? 5 : 2);
+                state.coins += rewardCoins;
+                state.gems += rewardGems;
+
+                const resultText = won
+                    ? `🏆 Vitória por ${liveMatchData.homeGoals}x${liveMatchData.awayGoals}! +${rewardCoins} 🪙 e +${rewardGems} 💎`
+                    : (draw
+                        ? `🤝 Empate por ${liveMatchData.homeGoals}x${liveMatchData.awayGoals}! +${rewardCoins} 🪙 e +${rewardGems} 💎`
+                        : `📉 Placar final ${liveMatchData.homeGoals}x${liveMatchData.awayGoals}. +${rewardCoins} 🪙 e +${rewardGems} 💎`);
+
+                document.getElementById('match-half-badge').textContent = 'FIM DE JOGO (2x 90s)';
+                document.getElementById('arena-ball-status').textContent = 'Fim de jogo';
+                document.getElementById('match-last-event').textContent = resultText;
+                appendMatchFeed(resultText);
+
+                saveState();
+                updateHud();
+                showToast(resultText, won ? 'success' : 'info');
+                liveMatchData = null;
+            }
+
+            function getMissionByIndex(index) {
+                const idx = clamp(index, 0, TOTAL_MISSIONS - 1);
+                const id = idx + 1;
+                const categories = [
+                    { key: 'spins', label: 'Girar 6 Cartas', metric: () => state.spinsCount, baseGoal: 1, step: 2 },
+                    { key: 'refresh', label: 'Usar Refresh', metric: () => state.refreshCount, baseGoal: 1, step: 2 },
+                    { key: 'hires', label: 'Contratar Jogadores', metric: () => state.hiresCount, baseGoal: 1, step: 1 },
+                    { key: 'wins', label: 'Vencer Partidas (2x 90s)', metric: () => state.matchesWon, baseGoal: 1, step: 1 },
+                    { key: 'goals', label: 'Marcar Gols na Partida', metric: () => state.goalsScored, baseGoal: 1, step: 2 }
+                ];
+                const cat = categories[idx % categories.length];
+                const tier = Math.floor(idx / categories.length) + 1;
+                const goal = cat.baseGoal + (tier - 1) * cat.step;
+                const current = cat.metric();
+                const rewardCoins = 120 + (tier % 25) * 40;
+                const rewardGems = (tier % 5 === 0) ? 10 : 2;
+                const claimed = state.claimedMissions.includes(id);
+                const completed = current >= goal;
+
+                return {
+                    id,
+                    title: `Missão #${id}: ${cat.label}`,
+                    goal,
+                    current,
+                    rewardCoins,
+                    rewardGems,
+                    claimed,
+                    completed
+                };
+            }
+
+            function claimMission(missionId) {
+                const m = getMissionByIndex(missionId - 1);
+                if (!m || m.claimed || !m.completed) return false;
+                state.claimedMissions.push(m.id);
+                state.coins += m.rewardCoins;
+                state.gems += m.rewardGems;
+                saveState();
+                updateHud();
+                renderMissions();
+                showToast(`Missão #${m.id} resgatada: +${m.rewardCoins} 🪙 e +${m.rewardGems} 💎!`, 'success');
+                return true;
+            }
+
+            function renderMissions() {
+                const list = document.getElementById('missions-list');
+                const claimedBadge = document.getElementById('missions-claimed-badge');
+                const pageInfo = document.getElementById('mission-page-info');
+                if (!list) return;
+
+                if (claimedBadge) {
+                    claimedBadge.textContent = `Resgatadas: ${formatNum(state.claimedMissions.length)} / ${formatNum(TOTAL_MISSIONS)}`;
+                }
+
+                const perPage = 12;
+                const filteredIndices = [];
+
+                if (missionFilterMode === 'ALL') {
+                    const maxPages = Math.ceil(TOTAL_MISSIONS / perPage);
+                    missionPage = clamp(missionPage, 1, maxPages);
+                    for (let i = (missionPage - 1) * perPage; i < Math.min(TOTAL_MISSIONS, missionPage * perPage); i++) {
+                        filteredIndices.push(i);
+                    }
+                    if (pageInfo) pageInfo.textContent = `Pág. ${missionPage} / ${maxPages}`;
+                } else {
+                    for (let i = 0; i < TOTAL_MISSIONS; i++) {
+                        const m = getMissionByIndex(i);
+                        if (m.completed && !m.claimed) {
+                            filteredIndices.push(i);
+                            if (filteredIndices.length >= 360) break;
+                        }
+                    }
+                    const maxPages = Math.max(1, Math.ceil(filteredIndices.length / perPage));
+                    missionPage = clamp(missionPage, 1, maxPages);
+                    if (pageInfo) pageInfo.textContent = `Prontas Pág. ${missionPage} / ${maxPages}`;
+                }
+
+                const pageSlice = missionFilterMode === 'ALL'
+                    ? filteredIndices
+                    : filteredIndices.slice((missionPage - 1) * perPage, missionPage * perPage);
+
+                list.innerHTML = '';
+                if (!pageSlice.length) {
+                    list.innerHTML = '<div class="col-span-full text-xs text-slate-400 p-4 text-center">Nenhuma missão pendente nesta visualização.</div>';
+                    return;
+                }
+
+                pageSlice.forEach((idx) => {
+                    const m = getMissionByIndex(idx);
+                    const box = document.createElement('div');
+                    box.className = 'bg-slate-950/80 border rounded-xl p-3 flex flex-col justify-between gap-2';
+                    box.innerHTML = `
+                        <div>
+                            <div class="text-xs font-extrabold text-white">${m.title}</div>
+                            <div class="text-[11px] text-slate-300 tabular-nums mt-0.5">
+                                Progresso: ${formatNum(Math.min(m.current, m.goal))} / ${formatNum(m.goal)}
+                            </div>
+                            <div class="text-[11px] text-amber-300 font-bold mt-1">
+                                Recompensa: +${formatNum(m.rewardCoins)} 🪙 • +${m.rewardGems} 💎
+                            </div>
+                        </div>
+                    `;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.minHeight = '34px';
+                    if (m.claimed) {
+                        btn.className = 'btn-3d btn-dark-3d px-3 py-1 text-xs w-full';
+                        btn.textContent = '✓ Resgatada';
+                    } else if (m.completed) {
+                        btn.className = 'btn-3d btn-green-3d px-3 py-1 text-xs w-full';
+                        btn.textContent = '🎁 Resgatar';
+                        btn.addEventListener('click', () => claimMission(m.id));
+                    } else {
+                        btn.className = 'btn-3d btn-dark-3d px-3 py-1 text-xs w-full';
+                        btn.textContent = 'Em andamento';
+                    }
+                    box.appendChild(btn);
+                    list.appendChild(box);
+                });
+            }
+
+            function claimVisibleReadyMissions() {
+                let claimedNow = 0;
+                const perPage = 12;
+                for (let i = (missionPage - 1) * perPage; i < Math.min(TOTAL_MISSIONS, missionPage * perPage); i++) {
+                    const m = getMissionByIndex(i);
+                    if (m.completed && !m.claimed) {
+                        state.claimedMissions.push(m.id);
+                        state.coins += m.rewardCoins;
+                        state.gems += m.rewardGems;
+                        claimedNow++;
+                    }
+                }
+                if (claimedNow > 0) {
+                    saveState();
+                    updateHud();
+                    renderMissions();
+                    showToast(`${claimedNow} missão(ões) resgatada(s)!`, 'success');
+                } else {
+                    showToast('Nenhuma missão concluída nesta página.', 'info');
+                }
+            }
+
+            function renderAlbum() {
+                const grid = document.getElementById('album-grid');
+                const searchEl = document.getElementById('album-search-input');
+                const rarityEl = document.getElementById('album-rarity-filter');
+                const ownedEl = document.getElementById('album-owned-filter');
+                const countEl = document.getElementById('album-filter-count');
+                const pageInfo = document.getElementById('album-page-info');
+                if (!grid) return;
+
+                const q = String(searchEl ? searchEl.value : '').trim().toLowerCase();
+                const rar = rarityEl ? rarityEl.value : 'ALL';
+                const ownMode = ownedEl ? ownedEl.value : 'ALL';
+
+                const ownedSet = new Set(state.ownedIds);
+                const discSet = new Set(state.discoveredIds);
+                const seenIds = new Set();
+
+                const matches = [];
+                for (let i = 0; i < catalog.length; i++) {
+                    const c = catalog[i];
+                    if (seenIds.has(c.id)) continue;
+                    seenIds.add(c.id);
+                    if (rar !== 'ALL' && c.rarity !== rar) continue;
+                    if (ownMode === 'OWNED' && !ownedSet.has(c.id)) continue;
+                    if (ownMode === 'DISCOVERED' && !discSet.has(c.id)) continue;
+                    if (q && !(
+                        c.name.toLowerCase().includes(q) ||
+                        c.club.toLowerCase().includes(q) ||
+                        String(c.year).includes(q) ||
+                        c.pos.toLowerCase().includes(q)
+                    )) continue;
+                    matches.push(c);
+                }
+
+                const perPage = 12;
+                const maxPages = Math.max(1, Math.ceil(matches.length / perPage));
+                albumPage = clamp(albumPage, 1, maxPages);
+                const slice = matches.slice((albumPage - 1) * perPage, albumPage * perPage);
+
+                if (countEl) countEl.textContent = `${formatNum(matches.length)} carta(s) encontrada(s)`;
+                if (pageInfo) pageInfo.textContent = `Pág. ${albumPage} / ${maxPages}`;
+
+                grid.innerHTML = '';
+                if (!slice.length) {
+                    grid.innerHTML = '<div class="col-span-full text-xs text-slate-400 p-4 text-center">Nenhuma carta encontrada com este filtro.</div>';
+                    return;
+                }
+
+                slice.forEach((c) => {
+                    grid.appendChild(createCardElement(c, { allowLock: false }));
+                });
+            }
+
+            function openAdminModal() {
+                window.__adminOpened = true;
+                const modal = document.getElementById('admin-modal');
+                if (!modal) return;
+                lastFocusedElement = document.activeElement;
+                modal.classList.remove('hidden');
+                updateHud();
+                const closeBtn = document.getElementById('btn-close-admin');
+                if (closeBtn) setTvFocus(closeBtn);
+            }
+
+            function runAdminCommand() {
+                const input = document.getElementById('admin-cmd-input');
+                const raw = String(input ? input.value : '').trim();
+                if (!raw) return;
+
+                const parts = raw.split(/\s+/);
+                const cmd = parts[0].toLowerCase();
+                const arg1 = parts[1];
+
+                if (cmd === ':coins') {
+                    const amt = Math.max(0, Number(arg1) || 50000);
+                    state.coins += amt;
+                    saveState();
+                    updateHud();
+                    showToast(`HD Admin: +${formatNum(amt)} moedas!`, 'success');
+                } else if (cmd === ':gems') {
+                    const amt = Math.max(0, Number(arg1) || 500);
+                    state.gems += amt;
+                    saveState();
+                    updateHud();
+                    showToast(`HD Admin: +${formatNum(amt)} gemas!`, 'success');
+                } else if (cmd === ':hire' && arg1) {
+                    const term = parts.slice(1).join(' ').toLowerCase();
+                    const found = catalog.find((c) => c.name.toLowerCase().includes(term) || c.club.toLowerCase().includes(term));
+                    if (found) {
+                        if (!state.ownedIds.includes(found.id)) {
+                            state.ownedIds.push(found.id);
+                            state.hiresCount += 1;
+                        }
+                        if (!state.discoveredIds.includes(found.id)) state.discoveredIds.push(found.id);
+                        saveState();
+                        updateHud();
+                        renderSquadBuilder();
+                        renderAlbum();
+                        showToast(`HD Admin contratou ${found.name}!`, 'success');
+                    } else {
+                        showToast('Jogador não encontrado para :hire.', 'error');
+                    }
+                } else if (cmd === ':maxxi') {
+                    const slots = getActiveSlots();
+                    const legends = catalogByRarity['Lenda'].slice().sort((a, b) => b.ovr - a.ovr);
+                    const nextSquad = { ...state.squad };
+                    slots.forEach((slot, idx) => {
+                        const leg = legends[idx % legends.length];
+                        if (leg) {
+                            if (!state.ownedIds.includes(leg.id)) {
+                                state.ownedIds.push(leg.id);
+                                state.hiresCount += 1;
+                            }
+                            if (!state.discoveredIds.includes(leg.id)) state.discoveredIds.push(leg.id);
+                            nextSquad[slot.id] = leg.id;
+                        }
+                    });
+                    state.squad = nextSquad;
+                    saveState();
+                    updateHud();
+                    renderSquadBuilder();
+                    renderAlbum();
+                    showToast(`HD Admin escalou Lendas na formação ${getActiveFormation().name}!`, 'success');
+                } else {
+                    showToast('Comando não reconhecido. Use :coins, :gems, :hire ou :maxxi.', 'info');
+                }
+            }
+
+            // NAVEGAÇÃO ESPACIAL PARA TV BOX, CONTROLE REMOTO E TECLADO
+            function isTvBackKey(e) {
+                const k = String(e.key || '').toLowerCase();
+                const c = String(e.code || '');
+                const kc = e.keyCode || e.which || 0;
+                return (
+                    k === 'escape' || k === 'esc' || k === 'backspace' ||
+                    k === 'browserback' || k === 'goback' || k === 'return' || k === 'clear' ||
+                    c === 'BrowserBack' || c === 'GoBack' ||
+                    kc === 8 || kc === 27 || kc === 461 || kc === 10009
+                );
+            }
+
+            function isTvConfirmKey(e) {
+                const k = String(e.key || '').toLowerCase();
+                const c = String(e.code || '');
+                const kc = e.keyCode || e.which || 0;
+                return (
+                    k === 'enter' || k === ' ' || k === 'select' ||
+                    c === 'Enter' || c === 'NumpadEnter' || c === 'Space' ||
+                    kc === 13 || kc === 23
+                );
+            }
+
+            function isAdminRemoteKey(e) {
+                const k = String(e.key || '').toLowerCase();
+                const kc = e.keyCode || e.which || 0;
+                return (
+                    k === 'contextmenu' || k === 'f1' || k === 'f2' ||
+                    k === 'red' || k === 'green' || k === 'yellow' || k === 'blue' ||
+                    kc === 112 || kc === 113 || kc === 403 || kc === 404 || kc === 405 || kc === 406
+                );
+            }
+
+            function normalizeDirectionKey(e) {
+                const k = String(e.key || '');
+                const c = String(e.code || '');
+                const kc = e.keyCode || e.which || 0;
+                if (k === 'ArrowUp' || k === 'DPAD_UP' || c === 'ArrowUp' || kc === 38 || kc === 19) return 'ArrowUp';
+                if (k === 'ArrowDown' || k === 'DPAD_DOWN' || c === 'ArrowDown' || kc === 40 || kc === 20) return 'ArrowDown';
+                if (k === 'ArrowLeft' || k === 'DPAD_LEFT' || c === 'ArrowLeft' || kc === 37 || kc === 21) return 'ArrowLeft';
+                if (k === 'ArrowRight' || k === 'DPAD_RIGHT' || c === 'ArrowRight' || kc === 39 || kc === 22) return 'ArrowRight';
+                return null;
+            }
+
+            function getFocusableCandidates() {
+                const platScreen = document.getElementById('platform-selector-screen');
+                if (platScreen && !platScreen.classList.contains('hidden')) {
+                    return Array.from(platScreen.querySelectorAll('button, input, select, [tabindex="0"]')).filter((el) => !el.disabled && !el.closest('.hidden'));
+                }
+
+                const openModal = ['admin-modal', 'card-inspect-modal', 'slot-picker-modal'].find((id) => {
+                    const m = document.getElementById(id);
+                    return m && !m.classList.contains('hidden');
+                });
+                const root = openModal ? document.getElementById(openModal) : document.getElementById('app');
+                if (!root) return [];
+
+                const raw = Array.from(root.querySelectorAll('button, input, select, [tabindex="0"]'));
+                return raw.filter((el) => {
+                    if (el.disabled) return false;
+                    if (el.closest('.hidden')) return false;
+                    const rect = el.getBoundingClientRect();
+                    return rect.width > 0 && rect.height > 0;
+                });
+            }
+
+            function setTvFocus(el) {
+                document.querySelectorAll('.tv-focused').forEach((prev) => prev.classList.remove('tv-focused'));
+                if (!el) return;
+                el.classList.add('tv-focused');
+                if (typeof el.focus === 'function') {
+                    try {
+                        el.focus({ preventScroll: true });
+                    } catch (err) {
+                        el.focus();
+                    }
+                }
+                if (typeof el.scrollIntoView === 'function') {
+                    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+            }
+
+            function moveSpatialFocus(dir) {
+                const candidates = getFocusableCandidates();
+                if (!candidates.length) return;
+
+                let current = document.querySelector('.tv-focused') || document.activeElement;
+                if (!current || !candidates.includes(current)) {
+                    setTvFocus(candidates[0]);
+                    return;
+                }
+
+                const curRect = current.getBoundingClientRect();
+                const cx = curRect.left + curRect.width / 2;
+                const cy = curRect.top + curRect.height / 2;
+
+                let bestEl = null;
+                let bestScore = Infinity;
+
+                for (const cand of candidates) {
+                    if (cand === current) continue;
+                    const r = cand.getBoundingClientRect();
+                    const px = r.left + r.width / 2;
+                    const py = r.top + r.height / 2;
+                    const dx = px - cx;
+                    const dy = py - cy;
+
+                    let valid = false;
+                    if (dir === 'ArrowRight' && dx > 4) valid = true;
+                    if (dir === 'ArrowLeft' && dx < -4) valid = true;
+                    if (dir === 'ArrowDown' && dy > 4) valid = true;
+                    if (dir === 'ArrowUp' && dy < -4) valid = true;
+                    if (!valid) continue;
+
+                    const primary = (dir === 'ArrowLeft' || dir === 'ArrowRight') ? Math.abs(dx) : Math.abs(dy);
+                    const secondary = (dir === 'ArrowLeft' || dir === 'ArrowRight') ? Math.abs(dy) : Math.abs(dx);
+                    const score = primary + secondary * 1.65;
+
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestEl = cand;
+                    }
+                }
+
+                if (bestEl) {
+                    setTvFocus(bestEl);
+                } else {
+                    const idx = candidates.indexOf(current);
+                    const nextIdx = (dir === 'ArrowRight' || dir === 'ArrowDown')
+                        ? (idx + 1) % candidates.length
+                        : (idx - 1 + candidates.length) % candidates.length;
+                    setTvFocus(candidates[nextIdx]);
+                }
+            }
+
+            function switchTab(tabName) {
+                const names = ['spins', 'squad', 'match', 'missions', 'album'];
+                names.forEach((n) => {
+                    const panel = document.getElementById(`panel-${n}`);
+                    const tabBtn = document.getElementById(`tab-${n}`);
+                    const active = n === tabName;
+                    if (panel) panel.classList.toggle('hidden', !active);
+                    if (tabBtn) {
+                        tabBtn.classList.toggle('tab-active', active);
+                        tabBtn.classList.toggle('btn-dark-3d', !active);
+                    }
+                });
+
+                trimPortraitCache();
+                if (tabName === 'squad') renderSquadBuilder();
+                if (tabName === 'match') {
+                    if (!currentAiOpponent) generateAiOpponent();
+                    renderMatchSetup();
+                }
+                if (tabName === 'missions') renderMissions();
+                if (tabName === 'album') renderAlbum();
+            }
+
+            function bindEvents() {
+                document.getElementById('platform-badge-btn')?.addEventListener('click', openPlatformSelector);
+
+                // Abas
+                document.getElementById('tab-spins')?.addEventListener('click', () => switchTab('spins'));
+                document.getElementById('tab-squad')?.addEventListener('click', () => switchTab('squad'));
+                document.getElementById('tab-match')?.addEventListener('click', () => switchTab('match'));
+                document.getElementById('tab-missions')?.addEventListener('click', () => switchTab('missions'));
+                document.getElementById('tab-album')?.addEventListener('click', () => switchTab('album'));
+
+                // Giros e Refresh
+                document.getElementById('btn-spin-6')?.addEventListener('click', () => runSixCardRoll(false));
+                document.getElementById('btn-refresh-6')?.addEventListener('click', () => runSixCardRoll(true));
+                document.getElementById('btn-unlock-all')?.addEventListener('click', () => {
+                    lockedSpinIds.clear();
+                    renderSpinCards();
+                });
+                document.getElementById('btn-collect-all')?.addEventListener('click', collectAllSpinCards);
+
+                // Alvo (+800%) e contratação direta
+                document.getElementById('target-search-input')?.addEventListener('input', populateTargetSelect);
+                document.getElementById('btn-set-target')?.addEventListener('click', setTargetFromSelection);
+                document.getElementById('btn-hire-target')?.addEventListener('click', () => {
+                    const sel = document.getElementById('target-player-select');
+                    const chosen = sel && sel.value ? sel.value : state.targetCardId;
+                    hireCard(chosen);
+                });
+                document.getElementById('btn-clear-target')?.addEventListener('click', exitTargetMode);
+                document.getElementById('btn-exit-target-mode')?.addEventListener('click', exitTargetMode);
+                document.getElementById('btn-quick-unselect-target')?.addEventListener('click', exitTargetMode);
+
+                // Inspeção de carta
+                document.getElementById('btn-close-inspect')?.addEventListener('click', () => closeModalById('card-inspect-modal'));
+                document.getElementById('btn-inspect-hire')?.addEventListener('click', () => {
+                    if (activeInspectCard) hireCard(activeInspectCard);
+                });
+                document.getElementById('btn-inspect-target')?.addEventListener('click', () => {
+                    const card = getCardData(activeInspectCard);
+                    if (!card) return;
+                    state.targetCardId = card.id;
+                    if (!state.discoveredIds.includes(card.id)) state.discoveredIds.push(card.id);
+                    saveState();
+                    updateHud();
+                    renderSpinCards();
+                    syncInspectButtons();
+                    showToast(`Alvo definido: ${card.name} (+800% de chance).`, 'success');
+                });
+                document.getElementById('btn-inspect-unselect-target')?.addEventListener('click', exitTargetMode);
+
+                // Escalação e Formação Tática
+                document.getElementById('formation-select')?.addEventListener('change', (e) => {
+                    changeFormation(e.target.value);
+                });
+                document.getElementById('btn-auto-best-xi')?.addEventListener('click', autoPickBestEleven);
+                document.getElementById('btn-clear-xi')?.addEventListener('click', clearSquad);
+                document.getElementById('squad-filter-input')?.addEventListener('input', renderSquadBuilder);
+                document.getElementById('btn-close-slot-picker')?.addEventListener('click', () => closeModalById('slot-picker-modal'));
+
+                // Partida 2x 90s
+                document.getElementById('match-difficulty-select')?.addEventListener('change', (e) => {
+                    state.difficulty = e.target.value;
+                    saveState();
+                    generateAiOpponent();
+                });
+                document.getElementById('btn-new-opponent')?.addEventListener('click', () => {
+                    generateAiOpponent();
+                    showToast('Novo adversário gerado pela IA Beta Local!', 'info');
+                });
+                document.getElementById('btn-start-match')?.addEventListener('click', startTwoHalfMatch);
+                document.getElementById('btn-stop-match')?.addEventListener('click', finishMatch);
+
+                // Missões
+                document.getElementById('mission-filter-all')?.addEventListener('click', () => {
+                    missionFilterMode = 'ALL';
+                    missionPage = 1;
+                    document.getElementById('mission-filter-all')?.classList.add('tab-active');
+                    document.getElementById('mission-filter-all')?.classList.remove('btn-dark-3d');
+                    document.getElementById('mission-filter-ready')?.classList.remove('tab-active');
+                    document.getElementById('mission-filter-ready')?.classList.add('btn-dark-3d');
+                    renderMissions();
+                });
+                document.getElementById('mission-filter-ready')?.addEventListener('click', () => {
+                    missionFilterMode = 'READY';
+                    missionPage = 1;
+                    document.getElementById('mission-filter-ready')?.classList.add('tab-active');
+                    document.getElementById('mission-filter-ready')?.classList.remove('btn-dark-3d');
+                    document.getElementById('mission-filter-all')?.classList.remove('tab-active');
+                    document.getElementById('mission-filter-all')?.classList.add('btn-dark-3d');
+                    renderMissions();
+                });
+                document.getElementById('mission-prev-page')?.addEventListener('click', () => {
+                    missionPage = Math.max(1, missionPage - 1);
+                    renderMissions();
+                });
+                document.getElementById('mission-next-page')?.addEventListener('click', () => {
+                    missionPage += 1;
+                    renderMissions();
+                });
+                document.getElementById('btn-claim-visible-missions')?.addEventListener('click', claimVisibleReadyMissions);
+
+                // Álbum
+                document.getElementById('album-search-input')?.addEventListener('input', () => { albumPage = 1; renderAlbum(); });
+                document.getElementById('album-rarity-filter')?.addEventListener('change', () => { albumPage = 1; renderAlbum(); });
+                document.getElementById('album-owned-filter')?.addEventListener('change', () => { albumPage = 1; renderAlbum(); });
+                document.getElementById('album-prev-page')?.addEventListener('click', () => { albumPage = Math.max(1, albumPage - 1); renderAlbum(); });
+                document.getElementById('album-next-page')?.addEventListener('click', () => { albumPage += 1; renderAlbum(); });
+
+                // Menu Secreto HD Admin
+                document.getElementById('secret-ball-btn')?.addEventListener('click', () => {
+                    secretBallCount += 1;
+                    if (secretBallTimer) clearTimeout(secretBallTimer);
+                    secretBallTimer = setTimeout(() => { secretBallCount = 0; }, 1600);
+                    if (secretBallCount >= 5) {
+                        secretBallCount = 0;
+                        openAdminModal();
+                    }
+                });
+                document.getElementById('secret-admin-trigger-btn')?.addEventListener('click', openAdminModal);
+                document.getElementById('admin-badge')?.addEventListener('click', openAdminModal);
+                document.getElementById('btn-close-admin')?.addEventListener('click', () => closeModalById('admin-modal'));
+
+                document.getElementById('admin-add-coins')?.addEventListener('click', () => {
+                    state.coins += 100000;
+                    saveState();
+                    updateHud();
+                    showToast('HD Admin: +100.000 moedas!', 'success');
+                });
+                document.getElementById('admin-add-gems')?.addEventListener('click', () => {
+                    state.gems += 5000;
+                    saveState();
+                    updateHud();
+                    showToast('HD Admin: +5.000 gemas!', 'success');
+                });
+                document.getElementById('admin-boost-luck')?.addEventListener('click', () => {
+                    state.extremeLuck = !state.extremeLuck;
+                    saveState();
+                    updateHud();
+                    showToast(`HD Admin: Sorte Extrema ${state.extremeLuck ? 'ATIVADA (25x)' : 'DESATIVADA'}.`, 'success');
+                });
+                document.getElementById('admin-spawn-118')?.addEventListener('click', () => {
+                    const topLegends = catalogByRarity['Lenda'].filter((c) => c.ovr === 118);
+                    const pool = topLegends.length ? topLegends : catalogByRarity['Lenda'];
+                    const picked = pool[Math.floor(Math.random() * pool.length)];
+                    if (picked) {
+                        if (!state.ownedIds.includes(picked.id)) {
+                            state.ownedIds.push(picked.id);
+                            state.hiresCount += 1;
+                        }
+                        if (!state.discoveredIds.includes(picked.id)) state.discoveredIds.push(picked.id);
+                        saveState();
+                        updateHud();
+                        renderSquadBuilder();
+                        renderAlbum();
+                        showToast(`HD Admin contratou ${picked.name} (118 OVR)!`, 'success');
+                    }
+                });
+                document.getElementById('admin-unlock-all-missions')?.addEventListener('click', () => {
+                    let added = 0;
+                    for (let i = 1; i <= TOTAL_MISSIONS && added < 250; i++) {
+                        if (!state.claimedMissions.includes(i)) {
+                            state.claimedMissions.push(i);
+                            state.coins += 200;
+                            state.gems += 2;
+                            added++;
+                        }
+                    }
+                    saveState();
+                    updateHud();
+                    renderMissions();
+                    showToast(`HD Admin concluiu e resgatou ${added} missões!`, 'success');
+                });
+                document.getElementById('admin-toggle-lowfx')?.addEventListener('click', () => {
+                    state.lowFxMode = !state.lowFxMode;
+                    applyPlatformSettings(state.platform);
+                    showToast(`Modo Leve / 565MB: ${state.lowFxMode ? 'ATIVADO' : 'DESATIVADO'}.`, 'info');
+                });
+                document.getElementById('admin-finish-match-now')?.addEventListener('click', () => {
+                    if (liveMatchData) {
+                        finishMatch();
+                    } else {
+                        showToast('Nenhuma partida em andamento no momento.', 'info');
+                    }
+                });
+                document.getElementById('admin-reset-save')?.addEventListener('click', () => {
+                    if (liveMatchTimer) clearInterval(liveMatchTimer);
+                    localStorage.removeItem(STORAGE_KEY);
+                    state = getDefaultState();
+                    currentSpinCards = [];
+                    lockedSpinIds.clear();
+                    applyPlatformSettings(state.platform);
+                    updateHud();
+                    renderSpinCards();
+                    renderSquadBuilder();
+                    renderMissions();
+                    renderAlbum();
+                    showToast('Progresso resetado!', 'info');
+                });
+                document.getElementById('admin-cmd-run')?.addEventListener('click', runAdminCommand);
+
+                // Teclado e Controle Remoto de TV Box
+                document.addEventListener('keydown', (e) => {
+                    const kLower = String(e.key || '').toLowerCase();
+                    if (((e.ctrlKey || e.metaKey) && e.shiftKey && kLower === 'a') || isAdminRemoteKey(e)) {
+                        e.preventDefault();
+                        openAdminModal();
+                        return;
+                    }
+
+                    const platScreen = document.getElementById('platform-selector-screen');
+                    const isPlatOpen = platScreen && !platScreen.classList.contains('hidden');
+
+                    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    const isInput = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+                    const isSelect = activeTag === 'SELECT';
+
+                    if (isTvBackKey(e)) {
+                        if (closeModalById('admin-modal') || closeModalById('card-inspect-modal') || closeModalById('slot-picker-modal')) {
+                            e.preventDefault();
+                            return;
+                        }
+                        if (isPlatOpen) {
+                            e.preventDefault();
+                            confirmPlatformAndEnter();
+                            return;
+                        }
+                        if (!isInput && state.targetCardId) {
+                            e.preventDefault();
+                            exitTargetMode();
+                            return;
+                        }
+                        if (!isInput) {
+                            const activeOtherTab = ['squad', 'match', 'missions', 'album'].find((t) => {
+                                const p = document.getElementById(`panel-${t}`);
+                                return p && !p.classList.contains('hidden');
+                            });
+                            if (activeOtherTab) {
+                                e.preventDefault();
+                                switchTab('spins');
+                            }
+                        }
+                        return;
+                    }
+
+                    const dir = normalizeDirectionKey(e);
+                    if (dir) {
+                        if (!isInput && !isSelect) {
+                            const combo = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+                            if (tvSecretTimer) clearTimeout(tvSecretTimer);
+                            tvSecretTimer = setTimeout(() => { tvSecretStep = 0; }, 2500);
+                            if (dir === combo[tvSecretStep]) {
+                                tvSecretStep++;
+                                if (tvSecretStep >= combo.length) {
+                                    tvSecretStep = 0;
+                                    openAdminModal();
+                                    return;
+                                }
+                            } else {
+                                tvSecretStep = dir === combo[0] ? 1 : 0;
+                            }
+                        }
+
+                        if (isSelect) return;
+                        if (isInput && (dir === 'ArrowLeft' || dir === 'ArrowRight')) return;
+                        if (isInput && dir === 'ArrowDown') document.activeElement.blur();
+
+                        e.preventDefault();
+                        moveSpatialFocus(dir);
+                        return;
+                    }
+
+                    if (isTvConfirmKey(e)) {
+                        const cur = document.activeElement;
+                        if (isSelect) return;
+                        if (isInput) {
+                            e.preventDefault();
+                            cur.blur();
+                            if (cur.id === 'target-search-input') populateTargetSelect();
+                            if (cur.id === 'album-search-input') renderAlbum();
+                            if (cur.id === 'squad-filter-input') renderSquadBuilder();
+                            return;
+                        }
+                        if (cur && cur.dataset && cur.dataset.platform) {
+                            e.preventDefault();
+                            selectAndEnterPlatform(cur.dataset.platform, cur);
+                            return;
+                        }
+                        if (cur && (cur.tagName === 'BUTTON' || cur.getAttribute('role') === 'button')) {
+                            e.preventDefault();
+                            cur.click();
+                        } else if (!isPlatOpen && state.platform === 'pc' && String(e.key || '') === ' ') {
+                            const onSpins = !document.getElementById('panel-spins')?.classList.contains('hidden');
+                            if (onSpins) {
+                                e.preventDefault();
+                                runSixCardRoll(false);
+                            }
+                        }
+                    }
+                });
+            }
+
+            function finishGameBoot() {
+                if (appInitialized) return;
+                appInitialized = true;
+                populateTargetSelect();
+                generateAiOpponent();
+                updateHud();
+                renderSpinCards();
+                renderSquadBuilder();
+                renderMissions();
+                renderAlbum();
+                bindEvents();
+            }
+
+            function init() {
+                buildCatalog();
+                loadState();
+                applyPlatformSettings(state.platform);
+                finishGameBoot();
+
+                const platScreen = document.getElementById('platform-selector-screen');
+                if (state.platformSelected && platScreen) {
+                    platScreen.classList.add('hidden');
+                } else if (platScreen) {
+                    platScreen.classList.remove('hidden');
+                    const firstChoice = document.getElementById(`plat-choice-${pendingPlatformChoice}`);
+                    if (firstChoice) setTvFocus(firstChoice);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
